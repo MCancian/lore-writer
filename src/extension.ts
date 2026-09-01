@@ -4,6 +4,7 @@ import { Holder } from './editor/holder';
 import { VditorEditorProvider } from './editor/vditorEditor';
 import { ExportType, exportMarkdown } from './export/exportMarkdown';
 import { renumberFootnotes, RenumberDocument, TextEditLike } from './footnotes/renumber';
+import { registerLore } from './lore';
 import { registerTerms } from './terms';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -29,6 +30,7 @@ export function activate(context: vscode.ExtensionContext) {
         }),
     );
     registerTerms(context);
+    registerLore(context);
 }
 
 export function deactivate() { }

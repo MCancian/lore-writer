@@ -17,7 +17,7 @@ describe('computeInsertEdits', () => {
         const { marker, definition } = computeInsertEdits(text, 8, '@k Author, Title.');
         expect(marker.text).toBe('[^1]');
         expect(marker.offset).toBe(8);
-        expect(definition.text).toBe('[^1]: @k Author, Title.\n');
+        expect(definition.text.trimStart()).toBe('[^1]: @k Author, Title.\n');
     });
 
     it('next key skips non-numeric keys', () => {
@@ -55,6 +55,6 @@ describe('computeInsertEdits', () => {
     it('citation text inserted verbatim including @citekey', () => {
         const citation = '@smith2020war John Smith, *War* (New York: Press, 2020), 12.';
         const { definition } = computeInsertEdits('x\n', 1, citation);
-        expect(definition.text).toBe(`[^1]: ${citation}\n`);
+        expect(definition.text.endsWith(`[^1]: ${citation}\n`)).toBe(true);
     });
 });

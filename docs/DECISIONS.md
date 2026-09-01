@@ -3,6 +3,23 @@
 Standing calls, newest first. Copied from `docs/ARCHITECTURE.md` §2 and §8.
 Supersede one here and note the date; do not edit history in place.
 
+## 2026-09-01 — Phase 3 implementation notes
+
+- **The SDK sits behind a `LoreConnection` seam.** `src/lore/client.ts` imports
+  nothing from `@modelcontextprotocol/sdk`; `src/lore/stdio.ts` is the only file
+  that does. Reason: the unit tests must never spawn `lore`. `LoreClient` takes a
+  `connect()` factory, so `test/lore/client.test.ts` injects `FakeLoreTransport`.
+- **`lore serve` needs `mcp<2`.** The installed `lore` on this box (a uv tool at
+  `~/.local/share/uv/tools/lore`) has neither `anyio` nor `mcp`, and `mcp` 2.x
+  renamed `FastMCP` to `MCPServer`, which `lore/src/lore/mcp_server.py` does not
+  know. Both cases exit the child immediately and surface as "MCP error -32000:
+  Connection closed". Fixing lore is out of scope (D8); the README and
+  `docs/lore-contract.md` state the pin, and `run_all_tests.sh`'s
+  `lore-integration` job probes for it and prints SKIP.
+- **`computeInsertEdits` returns offsets in the original document.** Both
+  insertions go into one `WorkspaceEdit`, which applies them at original
+  positions, so the marker and the definition cannot shift each other.
+
 ## 2026-09-01 — Phase 1 implementation notes
 
 - **`renumberFootnotes` emits one line-range replacement, not a pile of edits.**

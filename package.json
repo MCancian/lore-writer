@@ -89,6 +89,16 @@
         "command": "loreWriter.termOccurrences",
         "title": "Check Terminology Occurrences",
         "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.insertCitation",
+        "title": "Insert Citation from lore",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.loreStatus",
+        "title": "lore Connection Status",
+        "category": "Lore Writer"
       }
     ],
     "keybindings": [
@@ -103,6 +113,12 @@
         "key": "ctrl+alt+e",
         "mac": "ctrl+cmd+e",
         "when": "editorTextFocus && editorLangId == markdown"
+      },
+      {
+        "command": "loreWriter.insertCitation",
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c",
+        "when": "editorLangId == markdown"
       }
     ],
     "menus": {
