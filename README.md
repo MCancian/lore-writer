@@ -6,6 +6,8 @@ footnotes.
 - **Editor** — Vditor WYSIWYG editing of `.md`, with footnote renumbering on save.
   The plain text editor is one keystroke away (`Ctrl+Alt+E`).
 - **Export** — PDF, HTML and Word (`.docx`).
+- **Terminology** — keyword-in-context occurrence lists and near-miss spelling
+  warnings for your defense terms.
 - **lore bridge** *(Phase 3)* — search your library, insert formatted citations,
   and check that every footnote resolves.
 
@@ -61,12 +63,27 @@ Some claim.[^1]
 The `@citekey` must be the first token of the definition body; that is how
 `lore` turns drafts into citation-graph edges.
 
+## Terminology
+
+Select a term and run **Lore Writer: Check Terminology Occurrences** (also on the
+editor context menu). Every occurrence opens beside the editor in a read-only
+`KWIC: <term>` document, one hit per line with six words of context each side;
+click the `L<n>` prefix to jump to the source line.
+
+While you edit markdown, tokens that near-miss a canonical term in
+`src/terms/dictionary.json` — a wrong case (`ascm`), a listed variant (`ASCMs`),
+or a one-character typo in a term of four characters or more (`ASCN`) — raise a
+`lore-terms` warning with a "Replace with ASCM" quick fix. Code blocks and
+inline code are skipped. Edit `dictionary.json` to add your own terms; it is a
+flat map of canonical spelling to known wrong spellings. Set
+`loreWriter.termCheck` to `false` to turn the warnings off.
+
 ## Settings
 
 All under `loreWriter.*`: `chromiumPath`, `pdfMarginTop`, `openOutline`,
 `hideToolbar`, `previewCode`, `editorTheme`, `previewCodeHighlight.style`,
 `previewCodeHighlight.showLineNumber`, `pasterImgPath`, `formatFootnotesOnSave`,
-`editorLanguage`, `libraryRoot`.
+`editorLanguage`, `libraryRoot`, `termCheck`.
 
 ## Development
 

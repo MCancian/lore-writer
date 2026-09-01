@@ -4,6 +4,7 @@ import { Holder } from './editor/holder';
 import { VditorEditorProvider } from './editor/vditorEditor';
 import { ExportType, exportMarkdown } from './export/exportMarkdown';
 import { renumberFootnotes, RenumberDocument, TextEditLike } from './footnotes/renumber';
+import { registerTerms } from './terms';
 
 export function activate(context: vscode.ExtensionContext) {
     const viewOption = {
@@ -27,6 +28,7 @@ export function activate(context: vscode.ExtensionContext) {
             if (edits.length > 0) event.waitUntil(Promise.resolve(edits));
         }),
     );
+    registerTerms(context);
 }
 
 export function deactivate() { }

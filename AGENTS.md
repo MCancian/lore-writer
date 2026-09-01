@@ -27,7 +27,7 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | `src/footnotes/` | `renumber.ts` (pure). Phase 1 adds `parse.ts`; Phase 2 `tree/hover/jump.ts` |
 | `src/lore/` | Phase 3: MCP client for `lore serve` |
 | `src/citations/` | Phase 3–4: `insert.ts`, `coverage.ts`, `bibliography.ts` |
-| `src/terms/` | Phase 5: `kwic.ts`, `spellcheck.ts`, `dictionary.json` |
+| `src/terms/` | `kwic.ts`, `dictionary.ts`/`.json` (pure); `occurrences.ts`, `spellcheck.ts`, `index.ts` (`registerTerms`) |
 | `webview/` | `index.html`, `index.js`, `util.js`, `index.css` — ours, editable |
 | `webview/vendor/` | Prebuilt Vditor/Lute bundles. **Never open.** See its `README.md`, `PATCHES.md` |
 | `resources/template/` | PDF/HTML export styling |

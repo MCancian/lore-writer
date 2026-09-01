@@ -1,10 +1,20 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 const root = join(__dirname, '..');
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
-const extensionSource = readFileSync(join(root, 'src/extension.ts'), 'utf8');
+
+/** Registrations live in `extension.ts` and in the per-feature `register*` modules. */
+function sourceFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) return sourceFiles(path);
+        return entry.name.endsWith('.ts') ? [path] : [];
+    });
+}
+
+const extensionSource = sourceFiles(join(root, 'src')).map(f => readFileSync(f, 'utf8')).join('\n');
 
 const declared: string[] = pkg.contributes.commands.map((c: { command: string }) => c.command);
 

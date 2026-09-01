@@ -84,6 +84,11 @@
         "command": "loreWriter.exportDocx",
         "title": "Export to Word (docx)",
         "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.termOccurrences",
+        "title": "Check Terminology Occurrences",
+        "category": "Lore Writer"
       }
     ],
     "keybindings": [
@@ -106,6 +111,13 @@
           "command": "loreWriter.switchEditor",
           "when": "resourceExtname == '.md'",
           "group": "navigation@-2"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "loreWriter.termOccurrences",
+          "when": "editorHasSelection && editorLangId == markdown",
+          "group": "lorewriter@1"
         }
       ]
     },
@@ -184,6 +196,11 @@
           "type": "string",
           "default": "",
           "description": "Path to the lore library; empty uses lore's own discovery."
+        },
+        "loreWriter.termCheck": {
+          "type": "boolean",
+          "default": true,
+          "description": "Flag near-miss spellings of terms in src/terms/dictionary.json while editing markdown."
         }
       }
     }
