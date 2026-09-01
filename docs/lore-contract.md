@@ -58,6 +58,9 @@ does not (ARCHITECTURE §1 row 9).
 ```
 
 Read by `insert.ts`: `candidate`, `alternatives[].{citekey,title,year,creators}`.
+Read by `coverage.ts` (Phase 4): `confidence` and top-level `citekey`, falling
+back to `candidate.citekey`. `exact`/`high` with a citekey is a suggestion;
+everything else is "not linked".
 
 ### `search(query, top_k=5, collection=[], tag=[], citekeys=[])`
 
@@ -81,6 +84,23 @@ footnote link and is inserted verbatim (D4). Example:
 ```
 @1920revolutionbrigades20071920 1920 Revolution Brigades, "1920 Revolution Brigades - Hidden Facts" (2007).
 ```
+
+`chicago-bib` output is `format_bib(item)` and carries **no** `@citekey` token —
+only `chicago-note` does. `bibliography.ts` inserts those entries verbatim.
+
+### Bibliography sentinels
+
+Copied from lore `src/lore/cite.py` (`BIB_START`, `BIB_END`, `insert_bibliography`):
+
+```
+<!-- lore:bibliography:start (DO NOT EDIT INSIDE THIS BLOCK) -->
+<!-- lore:bibliography:end -->
+```
+
+Both sentinels present and in order → the text between them is replaced; otherwise
+a fenced region is appended after a blank line. lore emits no heading, so neither
+does `src/citations/bibliographyText.ts`. `lore bib --write` sorts by citekey; the
+extension sorts the formatted entries.
 
 ### `get_item(citekey)`
 

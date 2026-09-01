@@ -39,4 +39,16 @@ describe.skipIf(!enabled)('LoreClient against the real lore serve', () => {
             await client.dispose();
         }
     }, 180_000);
+
+    it('cite chicago-bib returns an entry with no @citekey token', async () => {
+        const citekey = firstCitekey();
+        const client = new LoreClient({ connect: () => connectStdio({ libraryRoot: LIBRARY }) });
+        try {
+            const cited = await client.call<CiteResult>('cite', { ref: citekey, style: 'chicago-bib' });
+            expect(cited.citation.length).toBeGreaterThan(0);
+            expect(cited.citation.startsWith('@')).toBe(false);
+        } finally {
+            await client.dispose();
+        }
+    }, 180_000);
 });
