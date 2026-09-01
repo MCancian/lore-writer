@@ -1,0 +1,17 @@
+src/**
+test/**
+docs/**
+.test-logs/**
+node_modules/**
+.github/**
+**/*.map
+**/*.ts
+build.mjs
+tsconfig.json
+vitest.config.ts
+vitest.post.config.ts
+eslint.config.mjs
+run_all_tests.sh
+AGENTS.md
+CLAUDE.md
+design.md

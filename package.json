@@ -1,0 +1,220 @@
+{
+  "name": "lore-writer",
+  "displayName": "Lore Writer",
+  "description": "Markdown WYSIWYG writing with Chicago footnotes and a lore library bridge.",
+  "version": "0.1.0",
+  "publisher": "mcancian",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "main": "./out/extension.js",
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onCustomEditor:loreWriter.vditor",
+    "onCustomEditor:loreWriter.vditor.optional"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "./run_all_tests.sh",
+    "lint": "eslint src test",
+    "package": "vsce package --allow-missing-repository --no-dependencies",
+    "vscode:prepublish": "node build.mjs --prod"
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "loreWriter.vditor",
+        "displayName": "Lore Writer (Vditor)",
+        "priority": "default",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ]
+      },
+      {
+        "viewType": "loreWriter.vditor.optional",
+        "displayName": "Lore Writer (Vditor, optional)",
+        "priority": "option",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "loreWriter.switchEditor",
+        "title": "Switch Markdown Editor",
+        "category": "Lore Writer",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "loreWriter.pasteImage",
+        "title": "Paste Image",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.renumberFootnotes",
+        "title": "Renumber Footnotes",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.exportPdf",
+        "title": "Export to PDF",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.exportHtml",
+        "title": "Export to HTML",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.exportDocx",
+        "title": "Export to Word (docx)",
+        "category": "Lore Writer"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "loreWriter.pasteImage",
+        "key": "ctrl+v",
+        "mac": "cmd+v",
+        "when": "!terminalFocus && !filesExplorerFocus && resourceLangId == markdown"
+      },
+      {
+        "command": "loreWriter.switchEditor",
+        "key": "ctrl+alt+e",
+        "mac": "ctrl+cmd+e",
+        "when": "editorTextFocus && editorLangId == markdown"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "loreWriter.switchEditor",
+          "when": "resourceExtname == '.md'",
+          "group": "navigation@-2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Lore Writer",
+      "properties": {
+        "loreWriter.chromiumPath": {
+          "type": "string",
+          "default": "",
+          "description": "Chromium/Chrome executable used to export markdown to PDF."
+        },
+        "loreWriter.pdfMarginTop": {
+          "type": "integer",
+          "default": 25,
+          "description": "Top margin of the printed PDF."
+        },
+        "loreWriter.openOutline": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the markdown outline in the editor."
+        },
+        "loreWriter.hideToolbar": {
+          "type": "boolean",
+          "default": false,
+          "description": "Hide the markdown editor toolbar."
+        },
+        "loreWriter.previewCode": {
+          "type": "boolean",
+          "default": true,
+          "description": "Render code block previews in the markdown editor."
+        },
+        "loreWriter.editorTheme": {
+          "type": "string",
+          "enum": [
+            "Auto",
+            "Light",
+            "Solarized"
+          ],
+          "default": "Light",
+          "markdownDescription": "Theme for the markdown editor."
+        },
+        "loreWriter.previewCodeHighlight.style": {
+          "type": "string",
+          "default": "dracula",
+          "markdownDescription": "Syntax highlight style for previewed code. Only applies when `#loreWriter.previewCode#` is enabled."
+        },
+        "loreWriter.previewCodeHighlight.showLineNumber": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show line numbers in previewed code. Only applies when `#loreWriter.previewCode#` is enabled."
+        },
+        "loreWriter.pasterImgPath": {
+          "type": "string",
+          "default": "image/${fileName}/${now}.png",
+          "description": "Path for pasted images. Variables: workspaceDir, fileName, now."
+        },
+        "loreWriter.formatFootnotesOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Renumber and reorder footnotes on save."
+        },
+        "loreWriter.editorLanguage": {
+          "type": "string",
+          "enum": [
+            "en_US",
+            "ja_JP",
+            "ko_KR",
+            "ru_RU",
+            "zh_CN",
+            "zh_TW"
+          ],
+          "default": "en_US",
+          "description": "Language of the markdown editor UI."
+        },
+        "loreWriter.libraryRoot": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the lore library; empty uses lore's own discovery."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.12.1",
+    "cheerio": "1.0.0",
+    "chrome-finder": "1.0.7",
+    "file-type": "19.6.0",
+    "highlight.js": "11.10.0",
+    "katex": "0.16.11",
+    "markdown-it": "14.1.0",
+    "markdown-it-anchor": "9.2.0",
+    "markdown-it-checkbox": "1.1.0",
+    "markdown-it-mermaid": "0.2.5",
+    "markdown-it-plantuml": "1.4.1",
+    "markdown-it-toc-done-right": "4.2.0",
+    "mustache": "4.2.0",
+    "pdf-lib": "1.17.1",
+    "puppeteer-core": "1.20.0",
+    "vscode-html-to-docx": "1.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "20.14.10",
+    "@types/vscode": "1.90.0",
+    "@typescript-eslint/eslint-plugin": "8.0.0",
+    "@typescript-eslint/parser": "8.0.0",
+    "@vscode/vsce": "2.31.1",
+    "esbuild": "0.23.0",
+    "eslint": "9.8.0",
+    "typescript": "5.5.4",
+    "vitest": "2.0.5"
+  }
+}
