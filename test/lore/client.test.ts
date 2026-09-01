@@ -105,4 +105,32 @@ describe('LoreClient', () => {
         expect(client.state.kind).toBe('error');
         expect(client.state.message).toContain('ENOENT lore');
     });
+
+    it('returns the raw text when a tool answers with a bare string', async () => {
+        const { client } = clientFor(async () => ({
+            content: [{ type: 'text', text: "Added tag 'mine' to 'k1'." }],
+        }));
+        expect(await client.call<string>('add_tag', { citekey: 'k1', tag: 'mine' }))
+            .toBe("Added tag 'mine' to 'k1'.");
+    });
+
+    it('unwraps the FastMCP {result: ...} envelope for list and string tools', async () => {
+        const { client } = clientFor(async () => ({
+            structuredContent: { result: ['mine', 'naval'] },
+            content: [{ type: 'text', text: 'mine' }, { type: 'text', text: 'naval' }],
+        }));
+        expect(await client.call<string[]>('list_tags')).toEqual(['mine', 'naval']);
+    });
+
+    it('leaves a dict result that happens to hold other keys alone', async () => {
+        const { client } = clientFor(async () => textResult({ result: 'x', extra: 1 }));
+        expect(await client.call('get_item', {})).toEqual({ result: 'x', extra: 1 });
+    });
+
+    it('still throws LoreError on an error string returned as a bare envelope', async () => {
+        const { client } = clientFor(async () => ({
+            structuredContent: { result: { error: 'KeyError: nope' } },
+        }));
+        await expect(client.call('add_tag', {})).rejects.toThrow('KeyError: nope');
+    });
 });
