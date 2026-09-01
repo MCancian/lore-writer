@@ -1,0 +1,6 @@
+{
+  "_comment": "Flat map of canonical term -> known wrong spellings. A term with an empty array is simply a known-good word: it is still protected by the case-insensitive and Levenshtein-1 checks in dictionary.ts. Keys must be spelled exactly as they should appear in prose. The USER extends this list; keep it a flat map, no nesting. Seeded with the three terms named in design.md.",
+  "ASCM": ["ASCMs"],
+  "JFPS": [],
+  "PLA": []
+}
