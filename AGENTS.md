@@ -1,0 +1,77 @@
+# lore-writer
+
+A VS Code extension for writing defense-research prose in Markdown with Chicago
+footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore`.
+
+## One home per fact
+
+| Fact | Home |
+|---|---|
+| How a subsystem works | `docs/ARCHITECTURE.md` (§5 module map, §4 layout, §6 contracts) |
+| Standing decisions (D1–D8) | `docs/DECISIONS.md` |
+| Open work, phase order | `docs/ARCHITECTURE.md` §7 and the GitHub issues |
+| Extension ↔ webview messages | `docs/webview.md` |
+| lore MCP tools and footnote grammar | `docs/lore-contract.md` (Phase 3 writes it) |
+| What must pass before "done" | `run_all_tests.sh` |
+| Workflow, branches, commit trailers | `CLAUDE.md` |
+| Upstream attribution | `NOTICE.md`, `LICENSE` |
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `src/extension.ts` | `activate()`: registrations only. Nothing else. |
+| `src/common/` | `handler.ts` (webview message bus), `output.ts`, `fileUtil.ts`, `global.ts`, `util.ts` |
+| `src/editor/` | `vditorEditor.ts` (custom editor), `clipboardImage.ts`, `holder.ts` |
+| `src/export/` | `exportMarkdown.ts` + the markdown-it / puppeteer pipeline (PDF, HTML, docx) |
+| `src/footnotes/` | `renumber.ts` (pure). Phase 1 adds `parse.ts`; Phase 2 `tree/hover/jump.ts` |
+| `src/lore/` | Phase 3: MCP client for `lore serve` |
+| `src/citations/` | Phase 3–4: `insert.ts`, `coverage.ts`, `bibliography.ts` |
+| `src/terms/` | Phase 5: `kwic.ts`, `spellcheck.ts`, `dictionary.json` |
+| `webview/` | `index.html`, `index.js`, `util.js`, `index.css` — ours, editable |
+| `webview/vendor/` | Prebuilt Vditor/Lute bundles. **Never open.** See its `README.md`, `PATCHES.md` |
+| `resources/template/` | PDF/HTML export styling |
+| `resources/clipboard/` | OS clipboard-image capture scripts |
+| `test/` | Vitest, mirroring `src/`. `test/fixtures/*.md` hold regression documents |
+| `docs/` | Architecture, decisions, contracts |
+
+Build output goes to `out/` (`out/webview/`, `out/resources/` are copies). Never edit `out/`.
+
+## Commands
+
+```
+npm run build     # esbuild src/extension.ts -> out/extension.js, copy webview/ resources/
+npm test          # == ./run_all_tests.sh
+npm run lint      # eslint src test
+npm run package   # vsce package -> lore-writer-0.1.0.vsix
+./run_all_tests.sh   # typecheck + lint + vitest in parallel, then the build-output check
+```
+
+`run_all_tests.sh` is the only test entry point. Every phase adds its checks
+there. Logs land in `.test-logs/` (git-ignored).
+
+## Traps
+
+- **Never read `webview/vendor/`.** `vditor.js` is 261 KB minified, `lute.min.js`
+  is 2.9 MB. Grep excludes it or you lose the context window.
+- **`package.json` command ids must match `src/extension.ts`.** Every
+  `contributes.commands[].command` needs a `registerCommand('<id>'` and vice
+  versa; same for `customEditors[].viewType`. `test/package-contract.test.ts`
+  fails on drift — add both sides in one commit.
+- **Asset paths are `out/`-relative at runtime.** The bundle is `out/extension.js`,
+  so `__dirname` is `out/`; `resources/template` and `webview/vendor` are read
+  from there, not from the repo root.
+- **Pure core, thin shell.** Anything that parses or transforms text imports
+  nothing from `vscode`, so Vitest can reach it. `renumber.ts` takes a
+  `RenumberDocument` (`lineCount`, `lineAt(i).text`, `eol`), not a
+  `vscode.TextDocument`; `extension.ts` does the conversion.
+- **Bash calls cap at 10 minutes.** Background anything longer.
+- **Always `git -C /var/home/qyfs/Projects/lore-writer …`.** Never `cd` inside a
+  compound command. Never push; the orchestrator merges.
+- **Files stay under ~250 lines.** Split by responsibility before that, not after.
+
+## Style
+
+Terse. Exact paths and identifiers, no narration. Chinese comments in copied
+upstream code get translated or deleted when the file is touched, not
+retroactively. Test names are the spec: `renumber › leaves inline-code [^1] alone`.

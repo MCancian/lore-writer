@@ -1,0 +1,57 @@
+# Decisions
+
+Standing calls, newest first. Copied from `docs/ARCHITECTURE.md` §2 and §8.
+Supersede one here and note the date; do not edit history in place.
+
+## 2026-09-01 — USER answers
+
+- `.md` opens in **Vditor** by default. Confirmed (D3).
+- Phase 5 dictionary: the USER will supply a term list. Seed with the three
+  terms named in `design.md` (ASCM, JFPS, PLA) until then.
+- **docx export is kept.** Many readers still use Word.
+
+## 2026-09-01 — D1–D8
+
+- **D8 — lore stays untouched.** Everything needed exists in its MCP surface
+  today. If a gap appears, it is an additive `ops/` function plus adapter in
+  lore, filed there as an issue.
+- **D7 — Setting names under `loreWriter.*`; command ids `loreWriter.<verb>`.**
+  Drop every `vscode-office.*` and `office.*` id. Users of the old extension are
+  not a migration concern.
+- **D6a — Test-driven, one runner.** Every phase writes failing tests first,
+  then code. All checks run through `run_all_tests.sh` (typecheck, lint, Vitest,
+  build smoke) in parallel with one combined exit code. Each phase extends that
+  script rather than adding a second entry point.
+- **D6 — Vitest for pure modules; no VS Code integration harness yet.** The
+  parser, renumber, KWIC and dictionary code have no editor dependency. Wiring
+  code stays thin enough to check by hand. Add `@vscode/test-electron` only if a
+  wiring bug bites twice.
+- **D5 — esbuild only, four scripts.** `build`, `test`, `lint`, `package`. Vite
+  and React go. Webview files are static and copied as-is. Export keeps all
+  three targets (PDF, HTML, docx).
+- **D4 — lore's footnote grammar is the contract.** `[^n]: @citekey Rest of note.`
+  Nothing in this extension parses citation text; formatting is lore's job. The
+  bibliography fence `<!-- lore:bibliography:start -->` … `:end` is also lore's.
+- **D3 — Two editors, one document.** `.md` opens in Vditor by default. The
+  source text editor remains one command away (`loreWriter.switchEditor`, was
+  `office.markdown.switch`). Sidebar tree and Problems panel are
+  editor-agnostic. Hover and squiggles are text-view only. Flipping the default
+  later is one `priority` field in `package.json`.
+- **D2 — One shared footnote parser.** `src/footnotes/parse.ts` is the only code
+  that knows the footnote grammar. Renumber, tree, hover, coverage and
+  bibliography all consume its output. Zero `vscode` imports, so it is
+  unit-testable without an editor. (Phase 1 delivers it; Phase 0's
+  `renumber.ts` still carries the fork's ad-hoc regexes.)
+- **D1 — Fresh repository, not a clone.** Copy the keep-set from the
+  vscode-office checkout into a new `git init`. Record the upstream commit and
+  MIT notice in `NOTICE.md`. Reason: 13 MB of history and blame for spreadsheet
+  and zip viewers only misleads agents, and no upstream merge is ever wanted.
+  Cost: `git blame` on the copied files starts today.
+
+## 2026-09-01 — Phase 0 implementation notes
+
+- **`markdown-it-mermaid` dropped** for `src/export/ext/markdown-it-mermaid.js`.
+  The package pulls in d3 and the full mermaid browser bundle, which read
+  `window` at module load and crash the extension host when bundled to CJS.
+  The local plugin emits the same `<div class="mermaid">` and the same mermaid
+  CDN script is still injected, so export output is unchanged.
