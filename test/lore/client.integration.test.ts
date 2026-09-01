@@ -53,6 +53,19 @@ describe.skipIf(!enabled)('LoreClient against the real lore serve', () => {
             await client.dispose();
         }
     }, 180_000);
+
+    it('list_tags returns an array of tag names', async () => {
+        const client = new LoreClient({ connect: () => connectStdio({ libraryRoot: LIBRARY }) });
+        try {
+            const tags = await client.call<string[]>('list_tags');
+            expect(Array.isArray(tags)).toBe(true);
+            // eslint-disable-next-line no-console
+            console.log(`lore list_tags -> ${tags.length} tags, first: ${tags.slice(0, 3).join(' | ')}`);
+            for (const tag of tags) expect(typeof tag).toBe('string');
+        } finally {
+            await client.dispose();
+        }
+    }, 180_000);
 });
 
 /**

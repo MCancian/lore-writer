@@ -140,6 +140,21 @@
         "command": "loreWriter.scanArticles",
         "title": "Rescan Drafts with lore",
         "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.tagItem",
+        "title": "Tag a lore Item",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.tagItemMine",
+        "title": "Tag a lore Item as mine",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.tagDraft",
+        "title": "Tag this Draft",
+        "category": "Lore Writer"
       }
     ],
     "keybindings": [
@@ -190,6 +205,11 @@
           "command": "loreWriter.registerDraft",
           "when": "editorLangId == markdown",
           "group": "lorewriter@4"
+        },
+        {
+          "command": "loreWriter.tagDraft",
+          "when": "editorLangId == markdown",
+          "group": "lorewriter@5"
         }
       ],
       "view/title": [
@@ -297,6 +317,16 @@
           "type": "boolean",
           "default": true,
           "description": "Flag near-miss spellings of terms in src/terms/dictionary.json while editing markdown."
+        },
+        "loreWriter.defaultDraftTags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "mine"
+          ],
+          "markdownDescription": "Tags prefilled when registering or tagging a draft. The first one is the authorship tag used by **Tag a lore Item as mine**."
         }
       }
     },

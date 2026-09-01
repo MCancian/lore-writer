@@ -56,6 +56,8 @@ export interface CiteResult {
 export interface GetItemResult {
     citekey?: string;
     title?: string;
+    /** Item tags; the same vocabulary drafts use in frontmatter. */
+    tags?: string[];
     creators?: LoreCreator[];
     year?: string | number | null;
     [key: string]: unknown;

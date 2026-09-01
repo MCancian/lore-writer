@@ -126,6 +126,12 @@ export class LoreClient {
  * FastMCP returns the tool's dict as one JSON text block; newer servers also
  * fill `structuredContent`. lore never sets `isError` — failures arrive as a
  * normal result whose JSON is `{"error": "<Type>: <message>"}`.
+ *
+ * Tools that do not return a dict come back two ways at once: FastMCP wraps the
+ * value in `structuredContent` as `{"result": <value>}`, while the text blocks
+ * hold the elements one per block (`list_tags`, `items_by_tag`) or the bare,
+ * unquoted string (`add_tag`, `remove_tag`). So: unwrap a lone `result` key, and
+ * fall back to the raw text when the first text block is not JSON.
  */
 export function unwrap<T>(tool: string, raw: RawToolResult): T {
     let value: unknown = raw.structuredContent;
@@ -135,11 +141,19 @@ export function unwrap<T>(tool: string, raw: RawToolResult): T {
         try {
             value = JSON.parse(text);
         } catch {
-            throw new LoreError(tool, `lore ${tool} returned non-JSON output: ${text.slice(0, 200)}`);
+            value = text; // a bare string result, e.g. `add_tag`
         }
     }
+    if (isResultEnvelope(value)) value = (value as { result: unknown }).result;
     if (value && typeof value === 'object' && typeof (value as { error?: unknown }).error === 'string') {
         throw new LoreError(tool, (value as { error: string }).error);
     }
     return value as T;
+}
+
+/** FastMCP's wrapper for a non-dict return value: exactly one `result` key. */
+function isResultEnvelope(value: unknown): boolean {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const keys = Object.keys(value as object);
+    return keys.length === 1 && keys[0] === 'result';
 }

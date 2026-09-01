@@ -14,6 +14,8 @@ import { deriveSlug, deriveTitle, ensureFrontmatter } from './frontmatter';
 import { addArticleRoot } from './rootsToml';
 import { saysNoRoots, scanSummary } from './scanOutput';
 import { hashedSlug, parseArticlesList, uniqueSlug } from './slugs';
+import { applyDraftTags, promptDraftTags } from './tagDraft';
+import { mergeFrontmatterTags } from './tagsLine';
 
 const CONFIG = 'config.toml';
 
@@ -63,13 +65,16 @@ export async function registerDraft() {
     const slug = taken ? uniqueSlug(base, taken) : hashedSlug(base, file);
     const slugNote = taken ? '' : ' — `lore articles list` failed, so the slug is path-hashed';
 
-    // 2. Frontmatter, as one WorkspaceEdit, only when something is missing.
-    const ensured = ensureFrontmatter(text, { title, slug });
-    if (ensured.changed) {
+    // 2. Tags, then frontmatter, as one WorkspaceEdit, only when something changes.
+    const tags = (await promptDraftTags(text)) ?? [];
+    const ensured = ensureFrontmatter(text, { title, slug, tags });
+    const merged = mergeFrontmatterTags(ensured.text, tags);
+    const changed = ensured.changed || merged.changed;
+    if (changed) {
         const edit = new vscode.WorkspaceEdit();
         const whole = new vscode.Range(
             document.positionAt(0), document.positionAt(text.length));
-        edit.replace(document.uri, whole, ensured.text);
+        edit.replace(document.uri, whole, merged.text);
         if (!await vscode.workspace.applyEdit(edit)) {
             vscode.window.showErrorMessage('lore: could not write frontmatter into the draft.');
             return;
@@ -95,8 +100,20 @@ export async function registerDraft() {
     if (!scan.ok) out.show(true);
 
     vscode.window.showInformationMessage(
-        `lore: ${ensured.changed ? 'frontmatter added' : 'frontmatter kept'}`
-        + ` (slug ${effectiveSlug}); ${rootsNote}; ${summary}${slugNote}.`);
+        `lore: ${changed ? 'frontmatter added' : 'frontmatter kept'}`
+        + ` (slug ${effectiveSlug}, tags ${merged.tags.join(', ') || 'none'});`
+        + ` ${rootsNote}; ${summary}${slugNote}.`);
+}
+
+/** `loreWriter.tagDraft` — the tag prompt and merge only; no roots, no scan. */
+export async function tagDraft() {
+    const document = activeMarkdown();
+    if (!document) {
+        vscode.window.showWarningMessage('Open a markdown draft to tag it.');
+        return;
+    }
+    const applied = await applyDraftTags(document);
+    if (applied) vscode.window.showInformationMessage(`lore: ${applied.note}.`);
 }
 
 /** `loreWriter.scanArticles`. */

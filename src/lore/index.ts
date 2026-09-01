@@ -3,6 +3,7 @@ import { registerCitations } from '../citations';
 import { LoreClient } from './client';
 import { LoreStatus, describeState } from './status';
 import { connectStdio } from './stdio';
+import { tagItem, tagItemMine } from './tagItem';
 
 const STATUS_COMMAND = 'loreWriter.loreStatus';
 const INSTALL_DOCS = 'https://github.com/mcancian/lore-writer#prerequisites';
@@ -23,6 +24,8 @@ export function registerLore(context: vscode.ExtensionContext) {
         status,
         { dispose: () => { void client.dispose(); } },
         vscode.commands.registerCommand('loreWriter.loreStatus', () => showStatus(client)),
+        vscode.commands.registerCommand('loreWriter.tagItem', () => tagItem(client)),
+        vscode.commands.registerCommand('loreWriter.tagItemMine', () => tagItemMine(client)),
     );
     registerCitations(context, client);
 }
