@@ -4,10 +4,12 @@
  * library directory both exist.
  */
 import { describe, it, expect } from 'vitest';
+import { execFileSync } from 'child_process';
 import { readdirSync } from 'fs';
 import { join } from 'path';
 import { LoreClient } from '../../src/lore/client';
 import { connectStdio } from '../../src/lore/stdio';
+import { parseArticlesList } from '../../src/articles/slugs';
 import { CiteResult, GetItemResult } from '../../src/lore/types';
 
 const LIBRARY = process.env.ZLIB_ROOT || '/var/home/qyfs/Projects/lore-library';
@@ -51,4 +53,30 @@ describe.skipIf(!enabled)('LoreClient against the real lore serve', () => {
             await client.dispose();
         }
     }, 180_000);
+});
+
+/**
+ * The `lore` CLI needs only the library, not the `mcp` extra, so this runs
+ * wherever `lore` is installed. Phase 6 parses `articles list` for slug
+ * uniqueness; this pins the parser to the real rich-table output.
+ */
+describe.skipIf(!enabled)('lore articles list', () => {
+
+    it('parseArticlesList reads the real CLI output', () => {
+        const stdout = execFileSync('lore', ['articles', 'list'], {
+            encoding: 'utf8',
+            env: { ...process.env, ZLIB_ROOT: LIBRARY, NO_COLOR: '1', TERM: 'dumb', COLUMNS: '200' },
+        });
+        // eslint-disable-next-line no-console
+        console.log(`lore articles list ->\n${stdout}`);
+        const rows = parseArticlesList(stdout);
+        expect(Array.isArray(rows)).toBe(true);
+        for (const row of rows) {
+            expect(row.slug).toMatch(/^\S+$/);
+            expect(stdout).toContain(row.slug);
+        }
+        // Nothing registered yet in this library => no rows, and no header noise.
+        if (/No articles registered/.test(stdout)) expect(rows).toEqual([]);
+        else expect(rows.map(r => r.slug)).not.toContain('slug');
+    }, 60_000);
 });

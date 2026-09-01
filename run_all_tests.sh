@@ -31,6 +31,21 @@ lore_integration() {
 names+=(lore-integration)
 cmds+=("lore_integration")
 
+# Phase 6: the `lore` CLI (`articles list`) needs only the library, not the
+# `mcp` extra, so it runs in more places than the `lore serve` job above.
+lore_cli() {
+  if ! command -v lore > /dev/null 2>&1; then
+    echo "SKIP lore-cli (no lore on PATH)"; return 0
+  fi
+  if [ ! -f "$LORE_LIBRARY/config.toml" ]; then
+    echo "SKIP lore-cli (no library at $LORE_LIBRARY)"; return 0
+  fi
+  LORE_INTEGRATION=1 ZLIB_ROOT="$LORE_LIBRARY" \
+    npx vitest run test/lore/client.integration.test.ts -t 'lore articles list'
+}
+names+=(lore-cli)
+cmds+=("lore_cli")
+
 pids=()
 for i in "${!names[@]}"; do
   ( eval "${cmds[$i]}" ) > ".test-logs/${names[$i]}.log" 2>&1 &

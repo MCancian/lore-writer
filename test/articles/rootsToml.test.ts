@@ -124,6 +124,13 @@ describe('addArticleRoot › already covered', () => {
 
 describe('addArticleRoot › path display', () => {
 
+    it('reports the entry it wrote', () => {
+        expect(addArticleRoot('[articles]\nroots = []\n', '/home/u/B', HOME).added).toBe('~/B');
+        expect(addArticleRoot('[ocr]\n', '/srv/x', HOME).added).toBe('/srv/x');
+        expect(addArticleRoot('[articles]\nroots = ["~/B"]\n', '/home/u/B', HOME).added)
+            .toBeUndefined();
+    });
+
     it('keeps a folder outside home absolute', () => {
         const out = addArticleRoot('[articles]\nroots = []\n', '/srv/shared/drafts', HOME);
         expect(out.text).toContain('"/srv/shared/drafts"');

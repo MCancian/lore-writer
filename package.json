@@ -130,6 +130,16 @@
         "command": "loreWriter.insertBibliography",
         "title": "Insert or Update Bibliography from lore",
         "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.registerDraft",
+        "title": "Register this Draft with lore",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.scanArticles",
+        "title": "Rescan Drafts with lore",
+        "category": "Lore Writer"
       }
     ],
     "keybindings": [
@@ -175,6 +185,11 @@
           "command": "loreWriter.insertBibliography",
           "when": "editorLangId == markdown",
           "group": "lorewriter@3"
+        },
+        {
+          "command": "loreWriter.registerDraft",
+          "when": "editorLangId == markdown",
+          "group": "lorewriter@4"
         }
       ],
       "view/title": [

@@ -14,6 +14,8 @@ export interface AddRootResult {
     changed: boolean;
     /** Set when an existing root already covers the folder; then `changed` is false. */
     coveredBy?: string;
+    /** The root string written into the array, `~`-shortened. Set when `changed`. */
+    added?: string;
 }
 
 const TABLE = /^\s*\[([^\]]+)\]\s*$/;
@@ -42,16 +44,16 @@ export function addArticleRoot(tomlText: string, folder: string, home: string): 
     const lines = tomlText.split('\n');
     const at = findRoots(lines);
 
-    if (at) return { text: extend(lines, at, entry), changed: true };
+    if (at) return { text: extend(lines, at, entry), changed: true, added: display };
 
     const table = lines.findIndex(line => TABLE.exec(line)?.[1] === 'articles');
     if (table >= 0) {
         lines.splice(tableEnd(lines, table), 0, `roots = [${entry}]`);
-        return { text: lines.join('\n'), changed: true };
+        return { text: lines.join('\n'), changed: true, added: display };
     }
 
     const tail = tomlText.endsWith('\n') ? '' : '\n';
-    return { text: `${tomlText}${tail}\n[articles]\nroots = [${entry}]\n`, changed: true };
+    return { text: `${tomlText}${tail}\n[articles]\nroots = [${entry}]\n`, changed: true, added: display };
 }
 
 interface RootsAt {
