@@ -9,7 +9,7 @@ const markdownItPlantuml = require("markdown-it-plantuml")
 const markdownItToc = require("markdown-it-toc-done-right")
 const markdownItAnchor = require("markdown-it-anchor")
 const { exportByType } = require('./html-export')
-const markdownItMermaid = require('markdown-it-mermaid').default;
+const markdownItMermaid = require('./ext/markdown-it-mermaid');
 
 async function convertMarkdown(inputMarkdownFile, config) {
 
@@ -131,7 +131,7 @@ function mergeHtml(content, uri) {
     const mustache = require("mustache")
     const title = path.basename(uri.fsPath)
     const style = readStyles()
-    const templatePath = path.join(__dirname, "template", "template.html")
+    const templatePath = path.join(__dirname, "resources", "template", "template.html")
     return mustache.render(readFile(templatePath), { title, style, content })
   } catch (error) {
     showErrorMessage("makeHtml()", error)
@@ -211,8 +211,8 @@ function makeCss(filename) {
 
 function readStyles() {
   try {
-    const basePath = path.join(__dirname, "styles");
-    const katexPath = path.resolve(__dirname, '..', "resource", 'vditor', 'dist', 'js', 'katex', 'katex.min.css');
+    const basePath = path.join(__dirname, "resources", "template", "styles");
+    const katexPath = path.join(__dirname, 'webview', 'vendor', 'dist', 'js', 'katex', 'katex.min.css');
     const files = ['arduino-light.css', 'markdown.css', 'markdown-pdf.css']
     return files.map(file => makeCss(path.join(basePath, file))).join("")
       + makeCss(katexPath)

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 
-export class Holder{
-    public static activeDocument:vscode.TextDocument|null;
+/** The markdown document of the most recently focused Vditor panel. */
+export class Holder {
+    public static activeDocument: vscode.TextDocument | null = null;
 }

@@ -63,11 +63,17 @@ function expectAllBodyRefsHaveDef(result: string) {
     const defined = new Set<string>();
     for (const m of result.matchAll(/^\[\^([^\]]+)\]:/gm)) defined.add(m[1]);
 
-    for (const m of result.matchAll(/\[\^([^\]]+)\]/g)) {
-        const lineStart = result.lastIndexOf('\n', result.indexOf(m[0]));
-        const line = result.slice(lineStart + 1, result.indexOf('\n', result.indexOf(m[0])));
-        if (/^\[\^[^\]]+\]:/.test(line)) continue;
-        expect(defined.has(m[1]), `body ref [^${m[1]}] has no definition`).toBe(true);
+    let inCodeBlock = false;
+    for (const line of result.split('\n')) {
+        if (/^ {0,3}(```|~~~)/.test(line)) {
+            inCodeBlock = !inCodeBlock;
+            continue;
+        }
+        if (inCodeBlock) continue;              // fenced refs are left alone by design
+        if (/^\[\^[^\]]+\]:/.test(line)) continue; // definition lines
+        for (const m of line.matchAll(/\[\^([^\]]+)\]/g)) {
+            expect(defined.has(m[1]), `body ref [^${m[1]}] has no definition`).toBe(true);
+        }
     }
 }
 
