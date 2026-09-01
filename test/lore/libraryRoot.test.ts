@@ -17,6 +17,8 @@ beforeAll(() => {
     for (const dir of [library, other, home]) mkdirSync(dir, { recursive: true });
     writeFileSync(join(library, 'config.toml'), '[articles]\n');
     writeFileSync(join(other, 'config.toml'), '[articles]\n');
+    mkdirSync(join(base, 'lib'), { recursive: true });
+    writeFileSync(join(base, 'lib', 'config.toml'), '[articles]\n');
 });
 
 afterAll(() => rmSync(base, { recursive: true, force: true }));

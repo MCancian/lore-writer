@@ -123,7 +123,7 @@ describe('ensureFrontmatter › existing block', () => {
         const nested = '---\nmeta:\n  slug: inner\ntitle: T\n---\nx\n';
         const result = ensureFrontmatter(nested, { title: 'T', slug: 'outer' });
         expect(result.existing.slug).toBeUndefined();
-        expect(result.text).toContain('\nslug: outer\n---');
+        expect(result.text).toBe('---\nmeta:\n  slug: inner\ntitle: T\nslug: outer\ntags: []\n---\nx\n');
     });
 
     it('handles an unterminated block by prepending instead of corrupting it', () => {
