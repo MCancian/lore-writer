@@ -78,12 +78,12 @@ describe('refAt', () => {
     it('matches at the first and last character of the marker', () => {
         const col = parsed.refs.find(r => r.key === '1')!.col;
         expect(refAt(parsed, 0, col)?.key).toBe('1');
-        expect(refAt(parsed, 0, col + 4)?.key).toBe('1');
+        expect(refAt(parsed, 0, col + 3)?.key).toBe('1');
     });
 
     it('returns undefined just past the marker', () => {
         const col = parsed.refs.find(r => r.key === '1')!.col;
-        expect(refAt(parsed, 0, col + 5)).toBeUndefined();
+        expect(refAt(parsed, 0, col + 4)).toBeUndefined();
     });
 
     it('returns undefined on a line with no refs', () => {
