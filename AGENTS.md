@@ -12,7 +12,7 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | Open work, phase order | `docs/ARCHITECTURE.md` §7 and the GitHub issues |
 | Extension ↔ webview messages | `docs/webview.md` |
 | Footnote grammar (the only parser) | `src/footnotes/parse.ts`, `docs/ARCHITECTURE.md` §5.1 |
-| lore MCP tools and citation contract | `docs/lore-contract.md` |
+| lore MCP tools, citation and tag contract | `docs/lore-contract.md` |
 | What must pass before "done" | `run_all_tests.sh` |
 | Workflow, branches, commit trailers | `CLAUDE.md` |
 | Upstream attribution | `NOTICE.md`, `LICENSE` |
@@ -26,9 +26,9 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | `src/editor/` | `vditorEditor.ts` (custom editor), `webviewRequest.ts` (request/response over `Handler`), `clipboardImage.ts`, `holder.ts` |
 | `src/export/` | `exportMarkdown.ts` + the markdown-it / puppeteer pipeline (PDF, HTML, docx) |
 | `src/footnotes/` | `parse.ts` (the grammar, D2), `renumber.ts`, `model.ts` — all pure; `tree.ts`, `hover.ts`, `jump.ts`, `index.ts` (`registerFootnoteUx`) are the thin VS Code wiring |
-| `src/lore/` | `client.ts` (`LoreClient`, pure, SDK behind the `LoreConnection` seam), `types.ts` (copied result shapes), `stdio.ts` (spawns `lore serve`), `status.ts` (status bar), `libraryRoot.ts` (library root for CLI calls: setting -> `ZLIB_ROOT` -> `~/.config/lore/root`; pure apart from `fs`/`os`), `index.ts` (`registerLore`) |
-| `src/citations/` | `insertEdits.ts`, `coverageModel.ts`, `bibliographyText.ts` (pure); `insert.ts` (`loreWriter.insertCitation`, text-editor path), `coverage.ts` (`loreWriter.checkCoverage`/`clearCoverage`, the `lore` DiagnosticCollection and its quick fix), `bibliography.ts` (`loreWriter.insertBibliography`), `index.ts` (`registerCitations`). Phase 3b adds the webview path |
-| `src/articles/` | `frontmatter.ts`, `slugs.ts`, `rootsToml.ts`, `scanOutput.ts` (pure); `cli.ts` (runs the `lore` CLI into the "lore" Output Channel), `register.ts` (`loreWriter.registerDraft`, `loreWriter.scanArticles`), `index.ts` (`registerArticles`) |
+| `src/lore/` | `client.ts` (`LoreClient`, pure, SDK behind the `LoreConnection` seam), `types.ts` (copied result shapes), `stdio.ts` (spawns `lore serve`), `status.ts` (status bar), `libraryRoot.ts` (library root for CLI calls: setting -> `ZLIB_ROOT` -> `~/.config/lore/root`; pure apart from `fs`/`os`), `tags.ts` (tag set arithmetic, pure), `report.ts` (one wording for a failed lore call), `tagItem.ts` (`loreWriter.tagItem`/`tagItemMine`), `index.ts` (`registerLore`) |
+| `src/citations/` | `insertEdits.ts`, `coverageModel.ts`, `bibliographyText.ts`, `pickItems.ts` (pure); `pickItem.ts` (`pickLoreItem`, the shared input-box -> QuickPick item picker); `insert.ts` (`loreWriter.insertCitation`, text-editor path), `coverage.ts` (`loreWriter.checkCoverage`/`clearCoverage`, the `lore` DiagnosticCollection and its quick fix), `bibliography.ts` (`loreWriter.insertBibliography`), `index.ts` (`registerCitations`). Phase 3b adds the webview path |
+| `src/articles/` | `frontmatter.ts`, `tagsLine.ts` (merges frontmatter `tags:`), `slugs.ts`, `rootsToml.ts`, `scanOutput.ts` (pure); `cli.ts` (runs the `lore` CLI into the "lore" Output Channel), `tagDraft.ts` (the draft tag prompt), `register.ts` (`loreWriter.registerDraft`, `loreWriter.scanArticles`, `loreWriter.tagDraft`), `index.ts` (`registerArticles`) |
 | `src/terms/` | `kwic.ts`, `dictionary.ts`/`.json` (pure); `occurrences.ts`, `spellcheck.ts`, `index.ts` (`registerTerms`) |
 | `webview/` | `index.html`, `index.js`, `util.js`, `index.css`, `footnoteInsert.js` (pure, Vitest-tested) — ours, editable |
 | `webview/vendor/` | Prebuilt Vditor/Lute bundles. **Never open.** See its `README.md`, `PATCHES.md` |

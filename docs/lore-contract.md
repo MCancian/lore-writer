@@ -104,9 +104,32 @@ extension sorts the formatted entries.
 
 ### `get_item(citekey)`
 
-Item metadata dict (`title`, `creators: [{last, first, creator_type?}]`, `year`, …),
-or `{}` when the citekey is unknown. Phase 4 coverage uses the empty-vs-non-empty
-distinction; Phase 3 uses it only as a liveness ping.
+Item metadata dict (`title`, `creators: [{last, first, creator_type?}]`, `year`,
+`tags: string[]`, …), or `{}` when the citekey is unknown. Phase 4 coverage uses
+the empty-vs-non-empty distinction; Phase 3 uses it only as a liveness ping;
+Phase 7 reads `tags` to pre-check the tag QuickPick.
+
+### Tag tools
+
+| tool | returns |
+|---|---|
+| `list_tags()` | `list[str]` — every tag in the library (543 here, 2026-09-01) |
+| `items_by_tag(tag)` | `list[str]` citekeys |
+| `add_tag(citekey, tag)` | `str`, e.g. `Added tag 'mine' to 'k1'.` or `Tag 'mine' already exists on 'k1'.` |
+| `remove_tag(citekey, tag)` | `str`, e.g. `Removed tag 'mine' from 'k1'.` |
+
+These are lore's only **non-dict** tools, and they arrive in two shapes at once
+(verified against the live server, 2026-09-01):
+
+- `structuredContent` is FastMCP's wrapper, `{"result": <value>}` — not the value.
+- `content` holds the list's elements **one text block per element**, or, for the
+  two `str` tools, the bare unquoted message, which is not JSON.
+
+`unwrap` therefore strips a lone `result` key and falls back to the raw text when
+the first text block will not parse. Item tags live in lore's `item_tags` table;
+article tags live in the separate `articles.tags` column, so `list_tags` and
+`items_by_tag` see **items only** — a draft's frontmatter tags are invisible to
+them (DECISIONS 2026-09-01).
 
 ## `@citekey` grammar
 
@@ -175,8 +198,12 @@ and parses to `[]`. Only the slug column is consumed, for slug uniqueness.
 
 lore's contract (`lore/docs/technical/articles.md` § Contract): `title` required
 (no title, not scanned), `slug` optional (defaults to the filename stem), `tags`
-optional, a string or a list. `src/articles/frontmatter.ts` writes exactly those
-three keys and never touches any other.
+optional, a string or a list (inline `[a, b]` or block `- a` lines).
+`src/articles/frontmatter.ts` writes exactly those three keys and never touches
+any other; `src/articles/tagsLine.ts` merges tags into whichever of the three
+`tags:` forms the file already uses, and only ever adds. lore ignores keys it
+does not know, so a draft may also carry `published: <citekey>` pointing at its
+published PDF.
 
 ### `[articles] roots`
 

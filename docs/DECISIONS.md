@@ -3,6 +3,23 @@
 Standing calls, newest first. Copied from `docs/ARCHITECTURE.md` §2 and §8.
 Supersede one here and note the date; do not edit history in place.
 
+## 2026-09-01 — Draft vs published is a container, not a tag (USER)
+
+- **A draft is a registered Markdown article; a published piece is a PDF item in
+  the library.** Nothing tags the difference — the container carries it.
+- **One authorship tag, `mine`,** on every published item (an item tag) and on
+  every draft (frontmatter `tags:`). `loreWriter.defaultDraftTags` holds it, and
+  its first entry is what "Tag a lore Item as mine" applies.
+- **Topic tags are one vocabulary** shared by items and drafts. The tag picker
+  offers `list_tags()` — the item vocabulary — for both.
+- **A draft may carry `published: <citekey>`** in its frontmatter once its PDF is
+  in the library. lore ignores unknown frontmatter keys, so this costs nothing;
+  the extension never writes or reads it today.
+- **Known limitation: two tag stores.** lore keeps item tags in `item_tags` and
+  article tags in the `articles.tags` column. `list_tags` and `items_by_tag`
+  therefore see items only, so a tag lookup will not find a draft that carries
+  the tag in its frontmatter. Fixing that is a lore change (D8), not ours.
+
 ## 2026-09-01 — Drafts are registered per file via `loreWriter.registerDraft`
 
 Drafts are registered one at a time — a curated `[articles] roots` list and an

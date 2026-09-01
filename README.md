@@ -51,9 +51,12 @@ Drafts stay where you keep them. **Lore Writer: Register this Draft with lore**
 (editor context menu on a markdown file, or the command palette) does everything
 `lore` needs for the open draft:
 
-1. Adds YAML frontmatter if it is missing — `title` (the first `# ` heading, else
-   the filename), `slug` and an empty `tags` list. Frontmatter you already have is
-   never rewritten or reordered; only missing keys are appended.
+1. Asks for tags — an input box prefilled with `loreWriter.defaultDraftTags`
+   (`mine` by default) plus whatever the file already carries — then adds YAML
+   frontmatter if it is missing: `title` (the first `# ` heading, else the
+   filename), `slug` and the merged `tags`. Frontmatter you already have is never
+   rewritten or reordered; only missing keys are appended and tags are only ever
+   added.
 2. Picks a `slug` no registered article uses. `lore` defaults a missing slug to
    the filename stem and keeps the first article per slug, so two `notes.md` in
    two folders would silently collide; an explicit slug avoids that.
@@ -73,6 +76,35 @@ Channel. Neither needs the `mcp` extra — they call the `lore` CLI, not `lore s
 
 Run `lore index` afterwards to embed the drafts; the reindex is hash-gated, so
 only changed drafts are re-embedded.
+
+## Tagging
+
+The convention, in plain words:
+
+- **Published means a PDF item in the library, tagged `mine`.** Draft means a
+  registered Markdown file with `mine` in its frontmatter `tags:`. Nothing tags
+  "draft" or "published" — the container says which it is.
+- **Topic tags are the same on both sides.** One vocabulary: whatever tags the
+  library's items carry are what a draft should carry too.
+- **Optional pointer.** Once a draft's PDF is in the library, put
+  `published: <citekey>` in the draft's frontmatter. `lore` ignores frontmatter
+  keys it does not know, so this is free bookkeeping for you.
+- **Limitation: two lookups.** `lore` stores item tags and article tags in
+  different places, so a tag search (`list_tags`, `items_by_tag`, `search --tag`)
+  sees **items only**. A draft tagged `mine` in frontmatter will not turn up
+  there; look at `lore articles list` for those.
+
+Four commands, all under **Lore Writer** in the command palette:
+
+| Command | Does |
+|---|---|
+| **Tag a lore Item** | Pick an item, then a multi-select of the whole tag vocabulary with its current tags checked. `New tag…` accepts comma-separated new ones. Only the difference is written, via `add_tag`/`remove_tag`. |
+| **Tag a lore Item as mine** | One step: pick an item, add the authorship tag. |
+| **Tag this Draft** | The tag prompt and the frontmatter merge on the open file. No roots, no scan. |
+| **Register this Draft with lore** | Includes the same tag prompt (see above). |
+
+`loreWriter.defaultDraftTags` holds the prefilled tags; its first entry is the
+authorship tag that "Tag a lore Item as mine" applies.
 
 ## Footnote grammar
 
@@ -191,7 +223,7 @@ flat map of canonical spelling to known wrong spellings. Set
 All under `loreWriter.*`: `chromiumPath`, `pdfMarginTop`, `openOutline`,
 `hideToolbar`, `previewCode`, `editorTheme`, `previewCodeHighlight.style`,
 `previewCodeHighlight.showLineNumber`, `pasterImgPath`, `formatFootnotesOnSave`,
-`editorLanguage`, `libraryRoot`, `termCheck`.
+`editorLanguage`, `libraryRoot`, `termCheck`, `defaultDraftTags`.
 
 ## Development
 
