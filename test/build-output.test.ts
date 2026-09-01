@@ -9,6 +9,7 @@ describe('build output', () => {
     it('emits the bundle and copies the static trees', () => {
         expect(existsSync(join(out, 'extension.js'))).toBe(true);
         expect(existsSync(join(out, 'webview/index.html'))).toBe(true);
+        expect(existsSync(join(out, 'webview/footnoteInsert.js'))).toBe(true);
         expect(existsSync(join(out, 'resources/template'))).toBe(true);
     });
 });

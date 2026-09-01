@@ -18,7 +18,8 @@ Line numbers below are current as of Phase 0.
 | `open` | `{ title, config, scrollTop, language, rootPath, content }` | `src/editor/vditorEditor.ts:71` — reply to `init`; received at `webview/index.js:17` |
 | `update` | full markdown text | `src/editor/vditorEditor.ts:86` — the file changed outside the webview; received at `webview/index.js:81` |
 | `theme` | theme name, e.g. `"Solarized"` | `src/editor/vditorEditor.ts:135`; received at `webview/index.js:20` |
-| `insertFootnote` | *(Phase 3b)* `{ marker, definition }` | not implemented yet |
+| `requestValue` | `{ requestId }` — "send me the current markdown and caret" | `src/citations/insert.ts` `applyInsertInWebview()` via `request()`; received in `webview/index.js` `after()` |
+| `insertFootnote` | `{ requestId, marker: "[^N]", definition: "[^N]: @citekey …", definitionInsertOffset: number \| null }` | same; the extension owns the footnote grammar (D2), the webview only places the text |
 | `scrollToFootnote` | `{ key }` | `VditorEditorProvider.scrollToFootnote()` — `loreWriter.jumpToFootnote` targeting a Vditor panel; received at `webview/index.js:83`, scrolls via `scrollToFootnote()` in `webview/util.js` |
 
 ## Webview → extension
@@ -38,7 +39,25 @@ Line numbers below are current as of Phase 0.
 | `saveOutline` | boolean | `:137` | `webview/util.js:269` |
 | `developerTool` | — | `:139` | `webview/util.js:382` (F12) |
 | `quickOpen` | — | `:108` | `webview/util.js:88` |
+| `value` | `{ requestId, value, cursorOffset }` — reply to `requestValue`. `cursorOffset` is a character offset in `value`, or `null` when it cannot be mapped (always `null` today: Vditor's WYSIWYG DOM does not correspond to markdown offsets) | `src/editor/webviewRequest.ts` `request()` | `webview/index.js` `after()` |
+| `inserted` | `{ requestId, ok, error? }` — reply to `insertFootnote` | same, 5 s timeout | `webview/index.js` `after()` |
 | `externalUpdate` | `vscode.TextDocumentChangeEvent` | `:80` | internal: `Handler.bind` on `onDidChangeTextDocument` |
+
+## Request/response
+
+`src/editor/webviewRequest.ts` `request(open, type, payload, replyType, timeoutMs)`
+stamps a `requestId` on the outgoing message and resolves with the `replyType`
+message carrying the same id. `Handler.on` keeps one listener per event name, so
+it registers a single listener per panel per reply type and dispatches by id —
+two in-flight requests never unhook each other. A reply that does not arrive in
+5 s rejects, and the caller shows the error.
+
+Insert-citation round trip (`loreWriter.insertCitation` with a Vditor panel
+focused): `requestValue` → `value` → the extension computes `[^N]` and the
+definition line with `computeInsertEdits` → `insertFootnote` → the webview calls
+`vditor.insertValue(marker)` at the caret, places the definition with
+`applyDefinition()` from `webview/footnoteInsert.js`, `setValue`s the result and
+emits `doSave` (the normal manual-save path, so renumber-on-save runs) → `inserted`.
 
 `developerTool` is registered **once**; the duplicate registration that
 `markdownEditorProvider.ts` carried upstream was dropped (ARCHITECTURE §5.5).

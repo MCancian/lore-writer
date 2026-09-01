@@ -91,6 +91,10 @@ markdown file) asks for an author, title, year or topic, resolves it against you
 existing numeric key plus one; the file is saved afterwards, so renumber-on-save
 puts everything back in document order.
 
+It works in both editors. In the Vditor WYSIWYG editor the marker goes in at the
+caret and the definition is appended at the end of the file; the save that
+follows renumbers and reorders the notes.
+
 The picker lists `lore`'s catalog matches first (citekey, year and authors, with
 the title as the detail line). Its last entry, **Search full text for "…"**,
 falls back to embedding search — useful when you remember a phrase rather than a

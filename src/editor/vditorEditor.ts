@@ -77,6 +77,12 @@ export class VditorEditorProvider implements vscode.CustomTextEditorProvider {
         return key ? VditorEditorProvider.panels.get(key)?.document.uri : undefined;
     }
 
+    /** The focused Vditor panel, if one is active. For commands with no `TextEditor`. */
+    static activeOpenPanel(): OpenPanel | undefined {
+        const key = VditorEditorProvider.activePanel;
+        return key ? VditorEditorProvider.panels.get(key) : undefined;
+    }
+
     /** Ask the webview to scroll to a footnote definition. Returns false if no panel. */
     scrollToFootnote(uri: vscode.Uri, key: string): boolean {
         const open = this.panelFor(uri);

@@ -1,4 +1,5 @@
 import { openLink, hotKeys, imageParser, getToolbar, autoSymbol, onToolbarClick, createContextMenu, scrollEditor, scrollToFootnote } from "./util.js";
+import { applyDefinition, nextValueAfterMarker } from "./footnoteInsert.js";
 
 let state;
 function loadConfigs() {
@@ -80,6 +81,29 @@ handler.on("open", async (md) => {
     }, after() {
       handler.on("update", content => {
         editor.setValue(content);
+      })
+      // Citation insert, extension side (docs/webview.md). Vditor's WYSIWYG DOM
+      // does not map to markdown offsets, so the caret offset is always null and
+      // the marker is placed by Vditor itself.
+      handler.on("requestValue", ({ requestId }) => {
+        handler.emit("value", { requestId, value: editor.getValue(), cursorOffset: null })
+      })
+      handler.on("insertFootnote", ({ requestId, marker, definition, definitionInsertOffset }) => {
+        try {
+          if (typeof editor.insertValue === 'function') {
+            editor.insertValue(marker)
+          } else {
+            editor.setValue(nextValueAfterMarker(editor.getValue(), marker, null))
+          }
+          const content = applyDefinition(editor.getValue(), definition, definitionInsertOffset)
+          editor.setValue(content)
+          // The normal manual-save path: update the TextDocument, then save it,
+          // so renumber-on-save puts the new footnote in document order.
+          handler.emit("doSave", content)
+          handler.emit("inserted", { requestId, ok: true })
+        } catch (error) {
+          handler.emit("inserted", { requestId, ok: false, error: `${error?.message ?? error}` })
+        }
       })
       handler.on("scrollToFootnote", ({ key }) => {
         // Definitions may render a tick after a setValue; retry once.
