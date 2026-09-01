@@ -1,10 +1,15 @@
 /**
- * Footnote renumbering. Pure: no `vscode` import, so it is unit-testable.
+ * Footnote renumbering, on top of the shared parser (D2). Pure: no `vscode`
+ * import, so it is unit-testable.
  *
- * Ported unchanged from vscode-office `src/service/markdownService.ts`.
- * Phase 1 replaces the ad-hoc regexes with the shared parser in `parse.ts`;
- * until then this keeps the fork's behaviour byte for byte.
+ * Numbers are assigned in order of first reference in body text. Every
+ * definition moves to the end of the document in that order with its body
+ * preserved byte for byte; definitions nobody references follow, keeping their
+ * original keys; references with no definition get an empty `[^n]: `.
+ * Canonical text yields no edits.
  */
+
+import { parseFootnotes, type FootnoteDef, type FootnoteRef } from './parse';
 
 export interface RenumberLine {
     text: string;
@@ -33,164 +38,118 @@ export interface TextEditLike {
     newText: string;
 }
 
-interface FootnoteDef {
-    newId: number;
-    startLine: number;
-    endLine: number;
-    lines: string[];
+const MARKER_RE = /^ {0,3}\[\^[A-Za-z0-9_-]+\]:/;
+
+/** Rewrite every ref on `line` whose key has a new number. Right to left. */
+function rewrite(line: string, refs: FootnoteRef[], numbers: Map<string, number>): string {
+    let out = line;
+    for (const ref of [...refs].sort((a, b) => b.col - a.col)) {
+        const n = numbers.get(ref.key);
+        if (n === undefined) continue;
+        out = out.slice(0, ref.col) + `[^${n}]` + out.slice(ref.col + ref.key.length + 3);
+    }
+    return out;
 }
 
-const FENCE = /^ {0,3}(```|~~~)/;
-const DEF_LINE = /^\[\^([^\]]+)\]:(.*)/;
-const DEF_PREFIX = /^\[\^([^\]]+)\]:/;
-const REF = /\[\^([^\]]+)\]/g;
-
-function lineRange(doc: RenumberDocument, line: number): Range {
-    const length = doc.lineAt(line).text.length;
-    return { start: { line, character: 0 }, end: { line, character: length } };
+/** Number keys by first body reference, then by first reference inside a body. */
+function assignNumbers(refs: FootnoteRef[], inDef: Set<number>): Map<string, number> {
+    const numbers = new Map<string, number>();
+    let next = 1;
+    for (const pass of [false, true]) {
+        for (const ref of refs) {
+            if (inDef.has(ref.line) !== pass) continue;
+            if (!numbers.has(ref.key)) numbers.set(ref.key, next++);
+        }
+    }
+    return numbers;
 }
 
-function replace(range: Range, newText: string): TextEditLike {
-    return { range, newText };
+/** The rendered lines of one definition, marker relabelled, body untouched. */
+function renderDef(
+    def: FootnoteDef, label: string, lines: string[], byLine: Map<number, FootnoteRef[]>,
+    numbers: Map<string, number>,
+): string[] {
+    const out: string[] = [];
+    for (let i = def.startLine; i <= def.endLine; i++) {
+        out.push(rewrite(lines[i], byLine.get(i) ?? [], numbers));
+    }
+    out[0] = `[^${label}]:` + out[0].replace(MARKER_RE, '');
+    return out;
+}
+
+function buildLines(lines: string[]): string[] {
+    const { refs, defs } = parseFootnotes(lines);
+    if (refs.length === 0 && defs.length === 0) return lines;
+
+    const inDef = new Set<number>();
+    for (const def of defs) {
+        for (let i = def.startLine; i <= def.endLine; i++) inDef.add(i);
+    }
+
+    const numbers = assignNumbers(refs, inDef);
+    const byLine = new Map<number, FootnoteRef[]>();
+    for (const ref of refs) {
+        const bucket = byLine.get(ref.line);
+        if (bucket) bucket.push(ref); else byLine.set(ref.line, [ref]);
+    }
+
+    const body: string[] = [];
+    for (let i = 0; i < lines.length; i++) {
+        if (inDef.has(i)) continue;
+        body.push(rewrite(lines[i], byLine.get(i) ?? [], numbers));
+    }
+    const hadTrailingNewline = lines[lines.length - 1] === '';
+    while (body.length > 0 && body[body.length - 1].trim() === '') body.pop();
+
+    // Referenced definitions first, in number order; then the unreferenced ones
+    // in document order, keeping their original keys.
+    const blocks: string[][] = [];
+    const defined = new Set<number>();
+    const numbered = defs
+        .filter(d => numbers.has(d.key))
+        .sort((a, b) => numbers.get(a.key)! - numbers.get(b.key)!);
+    for (const def of numbered) {
+        const n = numbers.get(def.key)!;
+        if (defined.has(n)) continue;
+        defined.add(n);
+        blocks.push(renderDef(def, String(n), lines, byLine, numbers));
+    }
+    // Dangling references: an empty definition each, in number order.
+    for (const n of [...numbers.values()].sort((a, b) => a - b)) {
+        if (!defined.has(n)) blocks.splice(n - 1, 0, [`[^${n}]: `]);
+    }
+    for (const def of defs) {
+        if (!numbers.has(def.key)) blocks.push(renderDef(def, def.key, lines, byLine, numbers));
+    }
+
+    const out = [...body];
+    for (const block of blocks) {
+        out.push('', ...block);
+    }
+    if (hadTrailingNewline) out.push('');
+    return out;
 }
 
 export function renumberFootnotes(document: RenumberDocument): TextEditLike[] {
-    let counter = 1;
-    // Maps each footnote key to a single sequential number, assigned on first body
-    // appearance. One number per key (not per occurrence) means the definition is
-    // emitted once, so a key cited twice cannot produce duplicate definitions.
-    const idMap = new Map<string, number>();
-    let inCodeBlock = false;
+    const lines: string[] = [];
+    for (let i = 0; i < document.lineCount; i++) lines.push(document.lineAt(i).text);
 
-    // First pass: collect references in order of first appearance.
-    for (let i = 0; i < document.lineCount; i++) {
-        const lineText = document.lineAt(i).text;
+    const next = buildLines(lines);
 
-        if (FENCE.test(lineText)) {
-            inCodeBlock = !inCodeBlock;
-            continue;
-        }
-        if (inCodeBlock) continue;
-        if (DEF_PREFIX.test(lineText)) continue; // definition lines are pass 2
+    let a = 0;
+    while (a < lines.length && a < next.length && lines[a] === next[a]) a++;
+    if (a === lines.length && a === next.length) return [];
 
-        for (const match of lineText.matchAll(REF)) {
-            const id = match[1];
-            if (!idMap.has(id)) idMap.set(id, counter++);
-        }
-    }
+    let s = 0;
+    while (s < lines.length - a && s < next.length - a &&
+        lines[lines.length - 1 - s] === next[next.length - 1 - s]) s++;
+    // Keep at least one original line in the replaced range, so the edit is a
+    // plain line-range replacement rather than a degenerate insertion.
+    if (s > 0 && (lines.length - 1 - s < a || next.length - 1 - s < a)) s--;
 
-    const edits: TextEditLike[] = [];
-    if (idMap.size === 0) return edits;
-
-    const definitions: FootnoteDef[] = [];
-    let currentDefs: FootnoteDef[] = [];
-    inCodeBlock = false;
-
-    for (let i = 0; i < document.lineCount; i++) {
-        const lineText = document.lineAt(i).text;
-
-        if (FENCE.test(lineText)) {
-            inCodeBlock = !inCodeBlock;
-            currentDefs = [];
-            continue;
-        }
-        if (inCodeBlock) {
-            currentDefs = [];
-            continue;
-        }
-
-        const defMatch = lineText.match(DEF_LINE);
-
-        if (defMatch) {
-            const id = defMatch[1];
-            // A definition with no body reference keeps its original label and
-            // sorts after every referenced definition.
-            const hasRef = idMap.has(id);
-            currentDefs = [];
-
-            const newId = hasRef ? idMap.get(id)! : counter++;
-            const replacedRest = defMatch[2].replace(REF, (match, key) =>
-                idMap.has(key) ? `[^${idMap.get(key)!}]` : match);
-            // Markdown requires a space after the colon.
-            const restWithSpace = replacedRest.startsWith(' ') ? replacedRest : ` ${replacedRest}`;
-            const label = hasRef ? `${newId}` : id;
-
-            const def: FootnoteDef = {
-                newId,
-                startLine: i,
-                endLine: i,
-                lines: [`[^${label}]:${restWithSpace}`],
-            };
-            definitions.push(def);
-            currentDefs.push(def);
-            continue;
-        }
-
-        const isContinuation = currentDefs.length > 0 &&
-            (lineText.trim() === '' || /^[ \t]/.test(lineText));
-
-        // Rewrite every reference in body lines; all occurrences of a key map to
-        // the same number.
-        let hasReplaced = false;
-        const replacedLine = lineText.replace(REF, (match, key) => {
-            if (idMap.has(key)) {
-                hasReplaced = true;
-                return `[^${idMap.get(key)!}]`;
-            }
-            return match;
-        });
-
-        if (isContinuation) {
-            for (const def of currentDefs) {
-                def.endLine = i;
-                def.lines.push(replacedLine);
-            }
-        } else {
-            currentDefs = [];
-            if (hasReplaced) edits.push(replace(lineRange(document, i), replacedLine));
-        }
-    }
-
-    // Delete the original definition blocks.
-    const deletedRanges = new Set<string>();
-    for (const def of definitions) {
-        if (def.startLine < 0) continue;
-        const rangeKey = `${def.startLine}-${def.endLine}`;
-        if (deletedRanges.has(rangeKey)) continue;
-        deletedRanges.add(rangeKey);
-        edits.push({
-            range: {
-                start: { line: def.startLine, character: 0 },
-                // End of the last line including its break.
-                end: { line: def.endLine, character: document.lineAt(def.endLine).text.length + 1 },
-            },
-            newText: '',
-        });
-    }
-
-    // Create empty definitions for references that have none.
-    const definedIds = new Set(definitions.map(d => d.newId));
-    for (const newId of idMap.values()) {
-        if (!definedIds.has(newId)) {
-            definitions.push({ newId, startLine: -1, endLine: -1, lines: [`[^${newId}]: `] });
-        }
-    }
-
-    definitions.sort((a, b) => a.newId - b.newId);
-
-    const eol = document.eol;
-    let sortedText: string = eol; // one blank line before the footnote block
-    for (const def of definitions) {
-        while (def.lines.length > 1 && def.lines[def.lines.length - 1].trim() === '') {
-            def.lines.pop();
-        }
-        sortedText += def.lines.join(eol) + eol + eol;
-    }
-    sortedText = sortedText.substring(0, sortedText.length - eol.length);
-
-    const lastLine = document.lineCount - 1;
-    const endOfDoc: Position = { line: lastLine, character: document.lineAt(lastLine).text.length };
-    edits.push({ range: { start: endOfDoc, end: endOfDoc }, newText: sortedText });
-
-    return edits;
+    const end = lines.length - 1 - s;
+    return [{
+        range: { start: { line: a, character: 0 }, end: { line: end, character: lines[end].length } },
+        newText: next.slice(a, next.length - s).join(document.eol),
+    }];
 }

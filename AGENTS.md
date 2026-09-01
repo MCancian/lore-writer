@@ -11,7 +11,8 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | Standing decisions (D1–D8) | `docs/DECISIONS.md` |
 | Open work, phase order | `docs/ARCHITECTURE.md` §7 and the GitHub issues |
 | Extension ↔ webview messages | `docs/webview.md` |
-| lore MCP tools and footnote grammar | `docs/lore-contract.md` (Phase 3 writes it) |
+| Footnote grammar (the only parser) | `src/footnotes/parse.ts`, `docs/ARCHITECTURE.md` §5.1 |
+| lore MCP tools and citation contract | `docs/lore-contract.md` (Phase 3 writes it) |
 | What must pass before "done" | `run_all_tests.sh` |
 | Workflow, branches, commit trailers | `CLAUDE.md` |
 | Upstream attribution | `NOTICE.md`, `LICENSE` |
@@ -24,7 +25,7 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | `src/common/` | `handler.ts` (webview message bus), `output.ts`, `fileUtil.ts`, `global.ts`, `util.ts` |
 | `src/editor/` | `vditorEditor.ts` (custom editor), `clipboardImage.ts`, `holder.ts` |
 | `src/export/` | `exportMarkdown.ts` + the markdown-it / puppeteer pipeline (PDF, HTML, docx) |
-| `src/footnotes/` | `renumber.ts` (pure). Phase 1 adds `parse.ts`; Phase 2 `tree/hover/jump.ts` |
+| `src/footnotes/` | `parse.ts` (the grammar, D2), `renumber.ts` — both pure. Phase 2 adds `tree/hover/jump.ts` |
 | `src/lore/` | Phase 3: MCP client for `lore serve` |
 | `src/citations/` | Phase 3–4: `insert.ts`, `coverage.ts`, `bibliography.ts` |
 | `src/terms/` | Phase 5: `kwic.ts`, `spellcheck.ts`, `dictionary.json` |
