@@ -15,3 +15,6 @@ run_all_tests.sh
 AGENTS.md
 CLAUDE.md
 design.md
+.claude/**
+*.vsix
+package-lock.json
