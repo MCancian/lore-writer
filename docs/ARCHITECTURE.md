@@ -259,14 +259,18 @@ frozen contract on lore's side).
 ### 6.2 Footnote grammar
 
 From `lore/docs/technical/articles.md` § Contract. Draft files need YAML frontmatter with
-`title:` to be indexed by lore; the extension offers a "Add lore frontmatter" command but
-never adds it silently.
+`title:` to be indexed by lore. Phase 6's `loreWriter.registerDraft` adds `title`, `slug`
+and `tags` on request — never silently, and never rewriting keys already there
+(`src/articles/frontmatter.ts`).
 
 ### 6.3 Library setup (user, once)
 
-`~/Projects/lore-library/config.toml` has no `[articles]` section today. Add
-`roots = ["<your writing folder>"]` so `lore articles scan` and `lore index` see the drafts.
-Not the extension's job; it is documented in README.
+`~/Projects/lore-library/config.toml` has no `[articles]` section today; without
+`roots = ["<your writing folder>"]`, `lore articles scan` and `lore index` never see the
+drafts. Phase 6 maintains that array: `loreWriter.registerDraft` appends the open draft's
+folder, one curated root at a time (DECISIONS 2026-09-01), because lore's scanner has no
+ignore list. Hand-editing still works — the extension only appends. See README
+§ *Registering drafts* and `docs/lore-contract.md` § CLI use.
 
 ## 7. Phases (each becomes one GitHub issue; each PR is one session)
 

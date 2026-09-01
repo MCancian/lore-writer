@@ -40,16 +40,39 @@ code --install-extension lore-writer-0.1.0.vsix
 `config.toml`. Point the extension at it with the `loreWriter.libraryRoot`
 setting (empty means "use lore's own discovery").
 
-For `lore` to index your drafts, that library's `config.toml` needs an
-`[articles]` section naming your writing folders — it has none by default:
+`lore` indexes drafts only from folders listed in that library's `config.toml`
+under `[articles] roots`, and it has none by default. You do not have to edit it
+by hand — see *Registering drafts* below. (Editing `[articles] roots` yourself
+still works; the extension only ever appends to that array.)
 
-```toml
-[articles]
-roots = ["/path/to/your/writing/folder"]
-```
+## Registering drafts
 
-Then `lore articles scan` and `lore index` will see the drafts. Draft files need
-YAML frontmatter with a `title:` to be indexed.
+Drafts stay where you keep them. **Lore Writer: Register this Draft with lore**
+(editor context menu on a markdown file, or the command palette) does everything
+`lore` needs for the open draft:
+
+1. Adds YAML frontmatter if it is missing — `title` (the first `# ` heading, else
+   the filename), `slug` and an empty `tags` list. Frontmatter you already have is
+   never rewritten or reordered; only missing keys are appended.
+2. Picks a `slug` no registered article uses. `lore` defaults a missing slug to
+   the filename stem and keeps the first article per slug, so two `notes.md` in
+   two folders would silently collide; an explicit slug avoids that.
+3. Appends the draft's **folder** to `[articles] roots`, written as `~/…` when it
+   is under your home directory. If a parent folder is already listed, nothing is
+   written and the notification says which root covers it.
+4. Runs `lore articles scan` and reports the linked/unlinked line.
+
+Roots are curated one folder at a time on purpose: `lore`'s scanner walks each
+root with a plain recursive `*.md` glob and has no ignore list, so a broad root
+would descend into `node_modules`, `.git` and cloud mounts.
+
+**Lore Writer: Rescan Drafts with lore** re-runs `lore articles scan` on its own
+after you have edited several drafts. Both commands log the exact command line,
+the `config.toml` line they added, and `lore`'s full output to the **lore** Output
+Channel. Neither needs the `mcp` extra — they call the `lore` CLI, not `lore serve`.
+
+Run `lore index` afterwards to embed the drafts; the reindex is hash-gated, so
+only changed drafts are re-embedded.
 
 ## Footnote grammar
 
@@ -107,8 +130,8 @@ connection state and turns red on failure — click it, or run **Lore Writer: lo
 Connection Status**, to see the error and reconnect. `lore serve` needs the `mcp`
 extra pinned below 2: `pip install 'lore[mcp]' 'mcp<2'`.
 
-Remember the `[articles] roots` entry in your library's `config.toml` (see
-*Library setup* above) — without it `lore` never indexes your drafts.
+Drafts must be registered before `lore` sees them — run **Register this Draft
+with lore** once per draft folder (see *Registering drafts* above).
 
 Inside the Vditor editor the command asks you to switch to the source editor
 (`Ctrl+Alt+E`) first; the in-webview path is Phase 3b.

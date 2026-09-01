@@ -115,3 +115,71 @@ be the **first token**, that is how lore turns drafts into citation-graph edges.
 The extension's parser matches `@([A-Za-z0-9_:.-]+)` anchored at the start of the
 body (`src/footnotes/parse.ts`). Nothing here ever parses or rewrites the
 formatted citation text; formatting is lore's job (D4).
+
+## CLI use
+
+Everything above goes over MCP. Registering drafts (`src/articles/`) is the one
+place the extension runs the `lore` **CLI** instead: `articles scan` and
+`articles list` have no MCP tool, and the CLI needs only the library, not the
+`mcp` extra that `lore serve` needs.
+
+| | |
+|---|---|
+| command | `lore` (the same binary `stdio.ts` spawns) |
+| env | `process.env` plus `ZLIB_ROOT` = the resolved library root, `NO_COLOR=1`, `TERM=dumb`, `COLUMNS=200` |
+| cwd | the draft's folder (`registerDraft`), else unset |
+| timeout | 180 s; stdout and stderr are teed to the **lore** Output Channel |
+
+Library root for these calls comes from `src/lore/libraryRoot.ts`: the
+`loreWriter.libraryRoot` setting, then `ZLIB_ROOT`, then the pointer file
+`$XDG_CONFIG_HOME/lore/root` (default `~/.config/lore/root`, lore's
+`config.py:default_root_file`). A candidate counts only if it holds a
+`config.toml`.
+
+### `lore articles scan`
+
+Walks `[articles] roots`, upserts the catalog, prints a rich table plus a
+trailing summary line. `src/articles/scanOutput.ts` reads only that line:
+
+```
+1 footnotes, 1 linked, 0 unlinked
+```
+
+With an empty roots array it exits **1** after printing
+`No article roots configured in [articles].roots.` — matched by `saysNoRoots`.
+
+### `lore articles list`
+
+The registered articles, as a rich box table. Real output:
+
+```
+                                    Articles
+┏━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━┓
+┃ slug           ┃ title           ┃ tags             ┃ hash         ┃ indexed ┃
+┡━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━┩
+│ second-one     │ Second Draft    │                  │ 060532ebc39b │         │
+│ test-draft-one │ Satellite       │ naval,           │ 379146df407a │         │
+│                │ Classification: │ remote-sensing   │              │         │
+│                │ Warships        │                  │              │         │
+└────────────────┴─────────────────┴──────────────────┴──────────────┴─────────┘
+```
+
+`parseArticlesList` (`src/articles/slugs.ts`) takes the header row's column names
+from the `┃` line, then reads each `│` row; a blank slug cell is a wrapped
+continuation of the row above and is skipped. There is **no path column** today,
+so `ArticleRow.path` stays undefined — it is filled only if lore ever prints one.
+An empty catalog prints `No articles registered. Run \`lore articles scan\` first.`
+and parses to `[]`. Only the slug column is consumed, for slug uniqueness.
+
+### Article frontmatter
+
+lore's contract (`lore/docs/technical/articles.md` § Contract): `title` required
+(no title, not scanned), `slug` optional (defaults to the filename stem), `tags`
+optional, a string or a list. `src/articles/frontmatter.ts` writes exactly those
+three keys and never touches any other.
+
+### `[articles] roots`
+
+`ArticlesConfig.roots: list[str]` (`lore/src/lore/config.py`). `~` is expanded by
+`scan_roots`, so `~/…` entries are the documented style and what
+`src/articles/rootsToml.ts` writes.

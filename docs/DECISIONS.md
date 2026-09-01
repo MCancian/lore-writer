@@ -3,6 +3,30 @@
 Standing calls, newest first. Copied from `docs/ARCHITECTURE.md` §2 and §8.
 Supersede one here and note the date; do not edit history in place.
 
+## 2026-09-01 — Drafts are registered per file via `loreWriter.registerDraft`
+
+Drafts are registered one at a time — a curated `[articles] roots` list and an
+explicit `slug` — not by pointing lore at a broad folder.
+
+- **Broad roots rejected because lore's scanner has no ignore list.**
+  `scan_roots` walks each root with a bare `rglob("*.md")`
+  (`lore/src/lore/articles/scan.py`), so `~/Projects` would descend into every
+  `node_modules` and `.git`, and a Google Drive mount would be walked on every
+  scan. The command appends the *draft's own folder*, `~`-shortened, and skips
+  the write when a parent root already covers it.
+- **The extension always writes an explicit `slug`.** lore defaults a missing
+  slug to the filename stem and keeps only the first article per slug, so two
+  `notes.md` in two roots silently collide. Uniqueness is checked against
+  `lore articles list`; when that CLI cannot run the slug gets a 6-character
+  hash of the absolute path instead, and the notification says so.
+- **This is the extension's first CLI shell-out.** `articles scan`/`list` have
+  no MCP tool, and the CLI works without the `mcp` extra `lore serve` needs.
+  `src/lore/libraryRoot.ts` therefore resolves the root itself (setting →
+  `ZLIB_ROOT` → `~/.config/lore/root`) rather than leaving discovery to lore.
+- **`config.toml` is written only when the roots array actually changes**, and
+  the edit is line-based, not a TOML round-trip, so every other byte survives.
+  No backup is made; the exact line added is logged to the **lore** Output Channel.
+
 ## 2026-09-01 — Phase 3 implementation notes
 
 - **The SDK sits behind a `LoreConnection` seam.** `src/lore/client.ts` imports
