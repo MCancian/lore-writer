@@ -63,6 +63,24 @@ Some claim.[^1]
 The `@citekey` must be the first token of the definition body; that is how
 `lore` turns drafts into citation-graph edges.
 
+## Footnotes
+
+The **Footnotes** view in the Explorer lists every definition in the current
+markdown document in document order, labelled with the first 80 characters of
+its body (the leading `@citekey` is kept). References with no definition are
+listed last with a warning icon and "(no definition)". Click an item to jump to
+its definition; the context menu has **Go to First Reference**. The title bar
+`$(refresh)` button re-reads the document.
+
+Jumping works in both editors: if the file is open in a text editor the cursor
+moves to the line, and if it is open in the Vditor webview the view scrolls to
+the rendered definition.
+
+Hovering a `[^key]` marker shows the definition body, and hovering a definition
+shows how many references point at it. **Hover only appears in the source text
+editor** — a webview custom editor never renders native hovers (D3). Use
+`Ctrl+Alt+E` (Switch Markdown Editor) to get there.
+
 ## Terminology
 
 Select a term and run **Lore Writer: Check Terminology Occurrences** (also on the

@@ -19,7 +19,7 @@ Line numbers below are current as of Phase 0.
 | `update` | full markdown text | `src/editor/vditorEditor.ts:86` — the file changed outside the webview; received at `webview/index.js:81` |
 | `theme` | theme name, e.g. `"Solarized"` | `src/editor/vditorEditor.ts:135`; received at `webview/index.js:20` |
 | `insertFootnote` | *(Phase 3b)* `{ marker, definition }` | not implemented yet |
-| `scrollToFootnote` | *(Phase 2)* footnote key | not implemented yet |
+| `scrollToFootnote` | `{ key }` | `VditorEditorProvider.scrollToFootnote()` — `loreWriter.jumpToFootnote` targeting a Vditor panel; received at `webview/index.js:83`, scrolls via `scrollToFootnote()` in `webview/util.js` |
 
 ## Webview → extension
 

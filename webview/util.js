@@ -136,8 +136,36 @@ export async function getToolbar(resPath) {
     ]
 }
 
+/** The rendered definition element for a footnote label, if Vditor has one. */
+export function findFootnoteDef(label) {
+    if (!label) return null;
+    const byId = document.getElementById(`fn${label}`) || document.getElementById(`fn-${label}`);
+    if (byId) return byId;
+    const safeLabel = String(label).replace(/"/g, '\\"');
+    const defs = document.querySelectorAll(`li[data-marker="${safeLabel}"], [data-type="footnotes-def"]`);
+    for (let i = 0; i < defs.length; i++) {
+        const def = defs[i];
+        if (def.getAttribute('data-marker') === label ||
+            def.textContent.startsWith(`[${label}]:`) ||
+            def.textContent.startsWith(`[^${label}]:`)) {
+            return def;
+        }
+    }
+    return null;
+}
+
+/** Scroll the Vditor view to a footnote definition. Extension -> webview `scrollToFootnote`. */
+export function scrollToFootnote(key) {
+    const def = findFootnoteDef(key);
+    if (def) {
+        def.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return true;
+    }
+    return false;
+}
+
 /**
- * 针对wysiwyg和ir两种模式对超链接做不同的处理
+ * Hyperlinks are handled differently in the wysiwyg and ir modes.
  */
 export const openLink = () => {
     const clickCallback = e => {
@@ -157,17 +185,7 @@ export const openLink = () => {
             } else if (fnRef.id && fnRef.id.startsWith('fnref')) {
                 targetId = fnRef.id.replace('fnref', 'fn');
             } else if (fnRef.getAttribute('data-footnotes-label')) {
-                const label = fnRef.getAttribute('data-footnotes-label');
-                // Escape quotes for safe selector
-                const safeLabel = label.replace(/"/g, '\\"');
-                const defs = document.querySelectorAll(`li[data-marker="${safeLabel}"], [data-type="footnotes-def"]`);
-                for (let i = 0; i < defs.length; i++) {
-                    const def = defs[i];
-                    if (def.getAttribute('data-marker') === label || def.textContent.startsWith(`[${label}]:`) || def.textContent.startsWith(`[^${label}]:`)) {
-                        def.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        return;
-                    }
-                }
+                if (scrollToFootnote(fnRef.getAttribute('data-footnotes-label'))) return;
             }
             if (targetId) {
                 const targetElement = document.getElementById(targetId);

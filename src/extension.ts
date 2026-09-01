@@ -4,6 +4,7 @@ import { Holder } from './editor/holder';
 import { VditorEditorProvider } from './editor/vditorEditor';
 import { ExportType, exportMarkdown } from './export/exportMarkdown';
 import { renumberFootnotes, RenumberDocument, TextEditLike } from './footnotes/renumber';
+import { registerFootnoteUx } from './footnotes';
 import { registerTerms } from './terms';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -28,6 +29,7 @@ export function activate(context: vscode.ExtensionContext) {
             if (edits.length > 0) event.waitUntil(Promise.resolve(edits));
         }),
     );
+    registerFootnoteUx(context, vditor);
     registerTerms(context);
 }
 

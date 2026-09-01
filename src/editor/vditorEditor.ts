@@ -10,8 +10,22 @@ import { exportMarkdown } from '../export/exportMarkdown';
 import { imgExtGuide } from './clipboardImage';
 import { Holder } from './holder';
 
+export interface OpenPanel {
+    panel: vscode.WebviewPanel;
+    handler: Handler;
+    document: vscode.TextDocument;
+}
+
 /** WYSIWYG markdown editing in a Vditor webview. See docs/webview.md. */
 export class VditorEditorProvider implements vscode.CustomTextEditorProvider {
+
+    /** Live panels by document uri; both viewTypes share one provider instance. */
+    private static panels = new Map<string, OpenPanel>();
+    private static activePanel: string | undefined;
+
+    private activePanelChanged = new vscode.EventEmitter<void>();
+    /** Fires when a Vditor panel gains or loses focus, or one is disposed. */
+    readonly onDidChangeActivePanel = this.activePanelChanged.event;
 
     private extensionPath: string;
     private countStatus: vscode.StatusBarItem;
@@ -42,7 +56,42 @@ export class VditorEditorProvider implements vscode.CustomTextEditorProvider {
             localResourceRoots: [vscode.Uri.file('/'), ...this.getFolders()],
         };
         const handler = Handler.bind(webviewPanel, uri);
+        const key = uri.toString();
+        VditorEditorProvider.panels.set(key, { panel: webviewPanel, handler, document });
+        webviewPanel.onDidDispose(() => {
+            VditorEditorProvider.panels.delete(key);
+            if (VditorEditorProvider.activePanel === key) VditorEditorProvider.activePanel = undefined;
+            this.updateMarkdownContext();
+        });
         this.handleMarkdown(document, handler, vscode.Uri.joinPath(uri, '..'));
+    }
+
+    /** The open Vditor panel showing `uri`, if any. */
+    panelFor(uri: vscode.Uri): OpenPanel | undefined {
+        return VditorEditorProvider.panels.get(uri.toString());
+    }
+
+    /** Document behind the active Vditor panel, if one is active. */
+    activeDocumentUri(): vscode.Uri | undefined {
+        const key = VditorEditorProvider.activePanel;
+        return key ? VditorEditorProvider.panels.get(key)?.document.uri : undefined;
+    }
+
+    /** Ask the webview to scroll to a footnote definition. Returns false if no panel. */
+    scrollToFootnote(uri: vscode.Uri, key: string): boolean {
+        const open = this.panelFor(uri);
+        if (!open) return false;
+        open.handler.emit('scrollToFootnote', { key });
+        open.panel.reveal();
+        return true;
+    }
+
+    /** `loreWriter.hasMarkdown`: a markdown text editor or a Vditor panel is active. */
+    updateMarkdownContext() {
+        const inText = vscode.window.activeTextEditor?.document.languageId === 'markdown';
+        vscode.commands.executeCommand(
+            'setContext', 'loreWriter.hasMarkdown', inText || !!this.activeDocumentUri());
+        this.activePanelChanged.fire();
     }
 
     private handleMarkdown(document: vscode.TextDocument, handler: Handler, folderPath: vscode.Uri) {
@@ -56,6 +105,13 @@ export class VditorEditorProvider implements vscode.CustomTextEditorProvider {
 
         Holder.activeDocument = document;
         handler.panel.onDidChangeViewState(e => {
+            const key = uri.toString();
+            if (e.webviewPanel.active) {
+                VditorEditorProvider.activePanel = key;
+            } else if (VditorEditorProvider.activePanel === key) {
+                VditorEditorProvider.activePanel = undefined;
+            }
+            this.updateMarkdownContext();
             Holder.activeDocument = e.webviewPanel.visible ? document : Holder.activeDocument;
             if (e.webviewPanel.visible) {
                 this.updateCount(content);

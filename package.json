@@ -89,6 +89,22 @@
         "command": "loreWriter.termOccurrences",
         "title": "Check Terminology Occurrences",
         "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.jumpToFootnote",
+        "title": "Go to Footnote",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.jumpToReference",
+        "title": "Go to First Reference",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.refreshFootnotes",
+        "title": "Refresh Footnotes",
+        "category": "Lore Writer",
+        "icon": "$(refresh)"
       }
     ],
     "keybindings": [
@@ -118,6 +134,30 @@
           "command": "loreWriter.termOccurrences",
           "when": "editorHasSelection && editorLangId == markdown",
           "group": "lorewriter@1"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "loreWriter.refreshFootnotes",
+          "when": "view == loreWriter.footnotes",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "loreWriter.jumpToReference",
+          "when": "view == loreWriter.footnotes",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "loreWriter.jumpToFootnote",
+          "when": "false"
+        },
+        {
+          "command": "loreWriter.jumpToReference",
+          "when": "false"
         }
       ]
     },
@@ -203,7 +243,22 @@
           "description": "Flag near-miss spellings of terms in src/terms/dictionary.json while editing markdown."
         }
       }
-    }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "loreWriter.footnotes",
+          "name": "Footnotes",
+          "when": "resourceLangId == markdown || loreWriter.hasMarkdown"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "loreWriter.footnotes",
+        "contents": "Open a Markdown file to see its footnotes."
+      }
+    ]
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.12.1",

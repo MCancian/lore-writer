@@ -1,4 +1,4 @@
-import { openLink, hotKeys, imageParser, getToolbar, autoSymbol, onToolbarClick, createContextMenu, scrollEditor } from "./util.js";
+import { openLink, hotKeys, imageParser, getToolbar, autoSymbol, onToolbarClick, createContextMenu, scrollEditor, scrollToFootnote } from "./util.js";
 
 let state;
 function loadConfigs() {
@@ -80,6 +80,10 @@ handler.on("open", async (md) => {
     }, after() {
       handler.on("update", content => {
         editor.setValue(content);
+      })
+      handler.on("scrollToFootnote", ({ key }) => {
+        // Definitions may render a tick after a setValue; retry once.
+        if (!scrollToFootnote(key)) setTimeout(() => scrollToFootnote(key), 100);
       })
       openLink()
       onToolbarClick(editor)

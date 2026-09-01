@@ -25,7 +25,7 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | `src/common/` | `handler.ts` (webview message bus), `output.ts`, `fileUtil.ts`, `global.ts`, `util.ts` |
 | `src/editor/` | `vditorEditor.ts` (custom editor), `clipboardImage.ts`, `holder.ts` |
 | `src/export/` | `exportMarkdown.ts` + the markdown-it / puppeteer pipeline (PDF, HTML, docx) |
-| `src/footnotes/` | `parse.ts` (the grammar, D2), `renumber.ts` — both pure. Phase 2 adds `tree/hover/jump.ts` |
+| `src/footnotes/` | `parse.ts` (the grammar, D2), `renumber.ts`, `model.ts` — all pure; `tree.ts`, `hover.ts`, `jump.ts`, `index.ts` (`registerFootnoteUx`) are the thin VS Code wiring |
 | `src/lore/` | Phase 3: MCP client for `lore serve` |
 | `src/citations/` | Phase 3–4: `insert.ts`, `coverage.ts`, `bibliography.ts` |
 | `src/terms/` | `kwic.ts`, `dictionary.ts`/`.json` (pure); `occurrences.ts`, `spellcheck.ts`, `index.ts` (`registerTerms`) |
