@@ -1,6 +1,8 @@
 # lore-writer — architecture
 
-Status: approved by USER 2026-09-01 (Vditor default, docx export kept, term list to follow). Supersedes `design.md` where the two disagree (§1 lists every
+Status: approved by USER 2026-09-01 (Vditor default, docx export kept, term list to follow).
+Implemented: Phases 0–5 and 3b merged to `main` on 2026-09-01; 123 Vitest cases; `run_all_tests.sh` green.
+Manual VS Code acceptance still owed by USER (see README). Supersedes `design.md` where the two disagree (§1 lists every
 disagreement). Once Phase 0 lands, `AGENTS.md` becomes the entry point and this file is the
 "how it fits together" reference it points to.
 
