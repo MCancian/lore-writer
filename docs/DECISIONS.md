@@ -3,6 +3,27 @@
 Standing calls, newest first. Copied from `docs/ARCHITECTURE.md` §2 and §8.
 Supersede one here and note the date; do not edit history in place.
 
+## 2026-09-01 — Phase 1 implementation notes
+
+- **`renumberFootnotes` emits one line-range replacement, not a pile of edits.**
+  The shape (`TextEditLike`) is unchanged, so `extension.ts` needs no change,
+  but the semantics are: Phase 1 renders the whole desired document, trims the
+  common prefix and suffix, and returns at most one edit replacing the differing
+  line range. Reason: idempotence is then structural — canonical text renders to
+  itself and yields zero edits — instead of an emergent property of a dozen
+  interacting replace/delete/insert edits. Cost: an edit near the top of a file
+  spans to the footnote block at the bottom.
+- **`renumber › leaves inline-code [^1] alone` no longer asserts byte equality.**
+  `test/fixtures/design-mangled.md` ends with two stray empty definitions sitting
+  directly under a paragraph line; the canonical definition block wants a blank
+  line before it, so one edit survives. The test now asserts the body is
+  unchanged and the tail is exactly those two definitions. The zero-edit
+  acceptance from ARCHITECTURE §7 Phase 1 lives in the new
+  `test/fixtures/design-original.md` instead.
+- **Definition bodies are preserved verbatim, including the space after the
+  colon.** The fork forced `[^n]: `; Phase 1 copies the original bytes, since
+  normalising it would make renumber non-idempotent on hand-written files.
+
 ## 2026-09-01 — USER answers
 
 - `.md` opens in **Vditor** by default. Confirmed (D3).
