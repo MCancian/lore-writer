@@ -58,6 +58,11 @@ export class VditorEditorProvider implements vscode.CustomTextEditorProvider {
         const handler = Handler.bind(webviewPanel, uri);
         const key = uri.toString();
         VditorEditorProvider.panels.set(key, { panel: webviewPanel, handler, document });
+        // A freshly resolved panel is usually already active, and no view-state
+        // event fires for that initial state; record it now or the sidebar and
+        // the `loreWriter.hasMarkdown` context never see the first Vditor editor.
+        if (webviewPanel.active) VditorEditorProvider.activePanel = key;
+        this.updateMarkdownContext();
         webviewPanel.onDidDispose(() => {
             VditorEditorProvider.panels.delete(key);
             if (VditorEditorProvider.activePanel === key) VditorEditorProvider.activePanel = undefined;

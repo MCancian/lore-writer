@@ -304,8 +304,7 @@
       "explorer": [
         {
           "id": "loreWriter.footnotes",
-          "name": "Footnotes",
-          "when": "resourceLangId == markdown || loreWriter.hasMarkdown"
+          "name": "Footnotes"
         }
       ]
     },
