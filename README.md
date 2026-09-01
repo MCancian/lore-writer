@@ -109,6 +109,41 @@ Remember the `[articles] roots` entry in your library's `config.toml` (see
 Inside the Vditor editor the command asks you to switch to the source editor
 (`Ctrl+Alt+E`) first; the in-webview path is Phase 3b.
 
+## Coverage and bibliography
+
+**Lore Writer: Check Citation Coverage with lore** (editor context menu on a
+markdown file) walks every footnote definition once and reports into the Problems
+panel under the `lore` source:
+
+- a linked note (`@citekey`) whose citekey `lore` does not have →
+  *"lore has no item '@citekey'"*;
+- an unlinked note that `resolve_citation` matches with `exact` or `high`
+  confidence → an information hint *"Unlinked note; lore suggests @citekey"*,
+  with a **Link to @citekey** quick fix that writes the token in;
+- any other unlinked note → *"Note is not linked to a lore item"*;
+- structural problems that need no `lore` call at all — a `[^key]` with no
+  definition, a definition never referenced, an empty footnote.
+
+Lookups run one at a time with a cancellable progress notification. Diagnostics
+are replaced on the next run, dropped when the document closes, and **Lore
+Writer: Clear Citation Coverage Diagnostics** clears them all.
+
+**Lore Writer: Insert or Update Bibliography from lore** formats every distinct
+citekey in the document with `cite(style="chicago-bib")`, sorts the entries, and
+writes them between `lore`'s own sentinels:
+
+```markdown
+<!-- lore:bibliography:start (DO NOT EDIT INSIDE THIS BLOCK) -->
+Adams, John. *Alpha*. Press, 2001.
+<!-- lore:bibliography:end -->
+```
+
+They are the same sentinels `lore bib --write` uses, so either tool can maintain
+the block; prose outside it is never touched and re-running with the same sources
+changes nothing. Citekeys `lore` cannot format are listed in one warning and
+skipped. This command is text-editor only — inside Vditor it asks you to switch
+with `Ctrl+Alt+E`.
+
 ## Terminology
 
 Select a term and run **Lore Writer: Check Terminology Occurrences** (also on the

@@ -115,6 +115,21 @@
         "command": "loreWriter.loreStatus",
         "title": "lore Connection Status",
         "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.checkCoverage",
+        "title": "Check Citation Coverage with lore",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.clearCoverage",
+        "title": "Clear Citation Coverage Diagnostics",
+        "category": "Lore Writer"
+      },
+      {
+        "command": "loreWriter.insertBibliography",
+        "title": "Insert or Update Bibliography from lore",
+        "category": "Lore Writer"
       }
     ],
     "keybindings": [
@@ -150,6 +165,16 @@
           "command": "loreWriter.termOccurrences",
           "when": "editorHasSelection && editorLangId == markdown",
           "group": "lorewriter@1"
+        },
+        {
+          "command": "loreWriter.checkCoverage",
+          "when": "editorLangId == markdown",
+          "group": "lorewriter@2"
+        },
+        {
+          "command": "loreWriter.insertBibliography",
+          "when": "editorLangId == markdown",
+          "group": "lorewriter@3"
         }
       ],
       "view/title": [
