@@ -12,7 +12,7 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | Open work, phase order | `docs/ARCHITECTURE.md` §7 and the GitHub issues |
 | Extension ↔ webview messages | `docs/webview.md` |
 | Footnote grammar (the only parser) | `src/footnotes/parse.ts`, `docs/ARCHITECTURE.md` §5.1 |
-| lore MCP tools and citation contract | `docs/lore-contract.md` (Phase 3 writes it) |
+| lore MCP tools and citation contract | `docs/lore-contract.md` |
 | What must pass before "done" | `run_all_tests.sh` |
 | Workflow, branches, commit trailers | `CLAUDE.md` |
 | Upstream attribution | `NOTICE.md`, `LICENSE` |
@@ -26,8 +26,8 @@ footnotes: a Vditor WYSIWYG editor, footnote tooling, and an MCP bridge to `lore
 | `src/editor/` | `vditorEditor.ts` (custom editor), `clipboardImage.ts`, `holder.ts` |
 | `src/export/` | `exportMarkdown.ts` + the markdown-it / puppeteer pipeline (PDF, HTML, docx) |
 | `src/footnotes/` | `parse.ts` (the grammar, D2), `renumber.ts`, `model.ts` — all pure; `tree.ts`, `hover.ts`, `jump.ts`, `index.ts` (`registerFootnoteUx`) are the thin VS Code wiring |
-| `src/lore/` | Phase 3: MCP client for `lore serve` |
-| `src/citations/` | Phase 3–4: `insert.ts`, `coverage.ts`, `bibliography.ts` |
+| `src/lore/` | `client.ts` (`LoreClient`, pure, SDK behind the `LoreConnection` seam), `types.ts` (copied result shapes), `stdio.ts` (spawns `lore serve`), `status.ts` (status bar), `index.ts` (`registerLore`) |
+| `src/citations/` | `insertEdits.ts` (pure), `insert.ts` (`loreWriter.insertCitation`, text-editor path), `index.ts` (`registerCitations`). Phase 3b adds the webview path; Phase 4 `coverage.ts`, `bibliography.ts` |
 | `src/terms/` | `kwic.ts`, `dictionary.ts`/`.json` (pure); `occurrences.ts`, `spellcheck.ts`, `index.ts` (`registerTerms`) |
 | `webview/` | `index.html`, `index.js`, `util.js`, `index.css` — ours, editable |
 | `webview/vendor/` | Prebuilt Vditor/Lute bundles. **Never open.** See its `README.md`, `PATCHES.md` |
@@ -49,7 +49,9 @@ npm run package   # vsce package -> lore-writer-0.1.0.vsix
 ```
 
 `run_all_tests.sh` is the only test entry point. Every phase adds its checks
-there. Logs land in `.test-logs/` (git-ignored).
+there. Logs land in `.test-logs/` (git-ignored). Its `lore-integration` job
+spawns the real `lore serve`; it prints `SKIP` when `lore`, the library, or the
+`mcp` extra is missing.
 
 ## Traps
 

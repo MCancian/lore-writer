@@ -13,6 +13,24 @@ cmds=(
   "node build.mjs"
 )
 
+# Phase 3: live `lore serve` check. Runs only when lore, the library and the
+# `mcp` extra are all present; otherwise it prints SKIP and passes.
+LORE_LIBRARY="${LORE_LIBRARY:-/var/home/qyfs/Projects/lore-library}"
+lore_integration() {
+  if ! command -v lore > /dev/null 2>&1; then
+    echo "SKIP lore-integration (no lore on PATH)"; return 0
+  fi
+  if [ ! -d "$LORE_LIBRARY/items" ]; then
+    echo "SKIP lore-integration (no library at $LORE_LIBRARY)"; return 0
+  fi
+  if ZLIB_ROOT="$LORE_LIBRARY" lore serve < /dev/null 2>&1 | grep -q "No module named"; then
+    echo "SKIP lore-integration (lore serve needs the mcp extra: pip install 'lore[mcp]' 'mcp<2')"; return 0
+  fi
+  LORE_INTEGRATION=1 ZLIB_ROOT="$LORE_LIBRARY" npx vitest run test/lore/client.integration.test.ts
+}
+names+=(lore-integration)
+cmds+=("lore_integration")
+
 pids=()
 for i in "${!names[@]}"; do
   ( eval "${cmds[$i]}" ) > ".test-logs/${names[$i]}.log" 2>&1 &

@@ -29,9 +29,10 @@ code --install-extension lore-writer-0.1.0.vsix
 - **VS Code 1.90** or newer.
 - **Chromium, Chrome or Edge** for PDF export. Set `loreWriter.chromiumPath` if
   it is not in a standard location. HTML and docx export need nothing extra.
-- **`lore`, installed with the `mcp` extra** (Phase 3 onward):
-  `pip install 'lore[mcp]'`. The extension spawns `lore serve` on first use of a
-  citation command; it is not started at VS Code startup.
+- **`lore`, installed with the `mcp` extra**: `pip install 'lore[mcp]' 'mcp<2'`
+  (`lore serve` uses FastMCP, which the `mcp` 2.x SDK renamed). The extension
+  spawns `lore serve` on first use of a citation command; it is not started at
+  VS Code startup.
 
 ## Library setup (once)
 
@@ -80,6 +81,33 @@ Hovering a `[^key]` marker shows the definition body, and hovering a definition
 shows how many references point at it. **Hover only appears in the source text
 editor** — a webview custom editor never renders native hovers (D3). Use
 `Ctrl+Alt+E` (Switch Markdown Editor) to get there.
+
+## Citations
+
+**Lore Writer: Insert Citation from lore** (`Ctrl+Alt+C` / `Cmd+Alt+C` in a
+markdown file) asks for an author, title, year or topic, resolves it against your
+`lore` library, and inserts both halves of the footnote: `[^N]` at the cursor and
+`[^N]: @citekey Formatted citation.` in the definition block. `N` is the highest
+existing numeric key plus one; the file is saved afterwards, so renumber-on-save
+puts everything back in document order.
+
+The picker lists `lore`'s catalog matches first (citekey, year and authors, with
+the title as the detail line). Its last entry, **Search full text for "…"**,
+falls back to embedding search — useful when you remember a phrase rather than a
+source, and the only step that needs `lore`'s embedding backend to be up.
+
+Point the extension at your library with `loreWriter.libraryRoot` (empty means
+"use `lore`'s own discovery"). It spawns `lore serve` lazily, on the first
+citation command; the `$(book) lore` status-bar item on the right shows the
+connection state and turns red on failure — click it, or run **Lore Writer: lore
+Connection Status**, to see the error and reconnect. `lore serve` needs the `mcp`
+extra pinned below 2: `pip install 'lore[mcp]' 'mcp<2'`.
+
+Remember the `[articles] roots` entry in your library's `config.toml` (see
+*Library setup* above) — without it `lore` never indexes your drafts.
+
+Inside the Vditor editor the command asks you to switch to the source editor
+(`Ctrl+Alt+E`) first; the in-webview path is Phase 3b.
 
 ## Terminology
 
