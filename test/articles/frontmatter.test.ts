@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { deriveSlug, deriveTitle, ensureFrontmatter } from '../../src/articles/frontmatter';
+import { deriveSlug, deriveTitle, ensureFrontmatter, readFrontmatter } from '../../src/articles/frontmatter';
 
 describe('deriveTitle', () => {
 
@@ -130,5 +130,28 @@ describe('ensureFrontmatter › existing block', () => {
         const broken = '---\ntitle: T\nno close\n';
         const result = ensureFrontmatter(broken, { title: 'T', slug: 's' });
         expect(result.text.startsWith('---\ntitle: T\nslug: s\ntags: []\n---\n\n---\n')).toBe(true);
+    });
+});
+
+describe('readFrontmatter › block scalars and precedence', () => {
+    it('collapses a block-scalar title to one line and drops pandoc line-break backslashes', () => {
+        const doc = '---\ntitle: |\n  My Commander, My Sheikh:\\\n  Measuring Institutions\nauthor: "M"\n---\n# Section\n';
+        expect(readFrontmatter(doc).title).toBe('My Commander, My Sheikh: Measuring Institutions');
+    });
+
+    it('collapses a folded (>) title the same way', () => {
+        const doc = '---\ntitle: >\n  Long\n  Title\n---\n';
+        expect(readFrontmatter(doc).title).toBe('Long Title');
+    });
+
+    it('returns {} when there is no frontmatter', () => {
+        expect(readFrontmatter('# Heading\n')).toEqual({});
+    });
+
+    it('ensureFrontmatter reports the collapsed block title as existing', () => {
+        const doc = '---\ntitle: |\n  A\n  B\n---\n';
+        const result = ensureFrontmatter(doc, { title: 'ignored', slug: 's' });
+        expect(result.existing.title).toBe('A B');
+        expect(result.text).toBe('---\ntitle: |\n  A\n  B\nslug: s\ntags: []\n---\n');
     });
 });
