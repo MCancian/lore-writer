@@ -1,4 +1,8 @@
-# lore-writer: Design Document
+# lore-writer: Design Document (original USER sketch, August 2026)
+
+> Historical. Superseded by `docs/ARCHITECTURE.md` on 2026-09-01; §1 there lists where this
+> sketch and the code differ. Kept verbatim, including the two stray footnote definitions at
+> the bottom that the old renumber-on-save pass added (now `test/fixtures/design-mangled.md`).
 
 `lore-writer` is a highly specialized, stripped-down fork of `vscode-office` tailored for defense research and academic writing. It removes all generic file viewers in favor of a focused, WYSIWYG Markdown editor (Vditor) that is deeply integrated with a local `lore` MCP server for citation management, footnote handling, and terminology checking.
 
