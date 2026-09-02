@@ -2,9 +2,10 @@
 
 ## Workflow
 
-1. Work is a GitHub issue, one per phase (`docs/ARCHITECTURE.md` §7) or one per bug.
-2. Branch from `main`: `phase-N-slug` for a phase, `fix-slug` for a bug. Never
-   commit to `main`, never merge, never push — the orchestrator opens and merges the PR.
+1. Sizeable work gets a GitHub issue first (`gh issue create`); a one-file fix does not.
+2. Subagents branch from `main` (`phase-N-slug` or `fix-slug`) and never merge or push;
+   the orchestrating session merges to `main`. Push to `origin` only when the USER asks.
+   Every phase to date (0–7) was built this way.
 3. **Test-driven.** Write the failing test first, run it and see it fail, then
    make it pass. Where practical, commit the test before the implementation.
 4. Commit in small steps. Every commit message ends with:
@@ -16,5 +17,5 @@
 
 5. Run `./run_all_tests.sh` and see it pass before reporting done. If a phase
    adds a new kind of check, add it to that script — there is no second entry point.
-6. Manual checks that need a running VS Code go in the PR body as a checklist
-   for the USER; you cannot run them.
+6. Manual checks that need a running VS Code go in the final report as a checklist
+   for the USER; you cannot run them. The USER installs the rebuilt `.vsix` and reloads.

@@ -1,8 +1,9 @@
 # lore-writer — architecture
 
 Status: approved by USER 2026-09-01 (Vditor default, docx export kept, term list to follow).
-Implemented: Phases 0–5 and 3b merged to `main` on 2026-09-01; 123 Vitest cases; `run_all_tests.sh` green.
-Manual VS Code acceptance still owed by USER (see README). Supersedes `design.md` where the two disagree (§1 lists every
+Implemented: Phases 0–7 (incl. 3b) merged to `main` on 2026-09-01; 218 Vitest cases; `run_all_tests.sh` green; CI green.
+The live file layout is the table in `AGENTS.md`; §4 below is the plan it grew from.
+Supersedes the original sketch (`docs/history/design-2026-08-sketch.md`, referred to as `design.md` below) where the two disagree (§1 lists every
 disagreement). Once Phase 0 lands, `AGENTS.md` becomes the entry point and this file is the
 "how it fits together" reference it points to.
 
@@ -272,7 +273,7 @@ folder, one curated root at a time (DECISIONS 2026-09-01), because lore's scanne
 ignore list. Hand-editing still works — the extension only appends. See README
 § *Registering drafts* and `docs/lore-contract.md` § CLI use.
 
-## 7. Phases (each becomes one GitHub issue; each PR is one session)
+## 7. Phases (all shipped 2026-09-01, one Opus subagent per phase, test-first)
 
 **Phase 0 — Bootstrap** (issue: "Stand up lore-writer from the vscode-office keep-set")
 1. In `~/Projects/vscode-office`: commit the footnote work on `feat/markdown-footnotes` and
@@ -304,6 +305,14 @@ Acceptance: pick a source, get `[^N]` + `[^N]: @citekey …` inserted, save renu
 
 **Phase 4 — Coverage + bibliography** (issue: "checkCoverage diagnostics and insertBibliography")
 `coverage.ts`, `bibliography.ts`, code action for unlinked notes.
+
+**Phase 6 — Register drafts** (added after Phase 5): `loreWriter.registerDraft` adds frontmatter
+(title, explicit unique slug, tags), appends the file's folder to `[articles] roots` in the library
+config, and runs `lore articles scan`. First CLI shell-out (`src/articles/cli.ts`).
+
+**Phase 7 — Tagging**: `loreWriter.tagItem` / `tagItemMine` (MCP `add_tag`/`remove_tag`),
+`loreWriter.tagDraft`, `loreWriter.defaultDraftTags` (default `["mine"]`); convention in
+`docs/DECISIONS.md`.
 
 **Phase 5 — Terminology** (issue: "KWIC occurrences and defense-term spellcheck")
 `kwic.ts`, `spellcheck.ts`, `dictionary.json` seeded with a first list from the user, context
