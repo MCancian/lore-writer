@@ -10,7 +10,7 @@ import * as vscode from 'vscode';
 import { Holder } from '../editor/holder';
 import { currentLibraryRootEnv, resolveLibraryRoot } from '../lore/libraryRoot';
 import { loreChannel, runLore } from './cli';
-import { deriveSlug, deriveTitle, ensureFrontmatter } from './frontmatter';
+import { deriveSlug, deriveTitle, ensureFrontmatter, readFrontmatter } from './frontmatter';
 import { addArticleRoot } from './rootsToml';
 import { saysNoRoots, scanSummary } from './scanOutput';
 import { hashedSlug, parseArticlesList, uniqueSlug } from './slugs';
@@ -59,7 +59,8 @@ export async function registerDraft() {
 
     // 1. Title and a slug that no registered article already uses.
     const text = document.getText();
-    const title = deriveTitle(text, basename(file));
+    // An existing frontmatter title wins over the first heading (pandoc drafts open with '# Abstract').
+    const title = readFrontmatter(text).title || deriveTitle(text, basename(file));
     const base = deriveSlug(title);
     const taken = await registeredSlugs(root, out);
     const slug = taken ? uniqueSlug(base, taken) : hashedSlug(base, file);

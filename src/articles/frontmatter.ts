@@ -112,13 +112,29 @@ function findBlock(text: string): Block | undefined {
     return undefined; // unterminated: treat the file as having no frontmatter
 }
 
+/** The `title`, `slug` and `tags` keys of the document's frontmatter, or `{}` without one. */
+export function readFrontmatter(text: string): ExistingKeys {
+    const block = findBlock(text);
+    return block ? readKeys(block.lines) : {};
+}
+
+/** A YAML block scalar (`|` or `>`): the following indented lines, collapsed to one line. */
+function blockScalar(lines: string[], from: number): string {
+    const parts: string[] = [];
+    for (let i = from; i < lines.length && /^[ \t]+\S/.test(lines[i]); i++) {
+        parts.push(lines[i].trim().replace(/\\$/, ''));
+    }
+    return parts.join(' ').trim();
+}
+
 function readKeys(lines: string[]): ExistingKeys {
     const existing: ExistingKeys = {};
-    for (const line of lines) {
-        const match = KEY.exec(line);
+    for (let i = 0; i < lines.length; i++) {
+        const match = KEY.exec(lines[i]);
         if (!match) continue; // indented (nested) or not a key line
         const [, key, raw] = match;
-        const value = unquote(raw.trim());
+        const trimmed = raw.trim();
+        const value = /^[|>][+-]?$/.test(trimmed) ? blockScalar(lines, i + 1) : unquote(trimmed);
         if (key === 'title' && existing.title === undefined) existing.title = value;
         else if (key === 'slug' && existing.slug === undefined) existing.slug = value;
         else if (key === 'tags' && existing.tags === undefined) existing.tags = readTags(value);
