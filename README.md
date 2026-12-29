@@ -6,6 +6,8 @@ footnotes.
 - **Editor** — Vditor WYSIWYG editing of `.md`, with footnote renumbering on save.
   Standalone `<!-- … -->` blocks appear as labeled comments. Line breaks and
   indentation are preserved, and markup inside the comment displays as text.
+  Source line numbers appear in orange in the left margin, in the editor and in
+  Preview; they are never part of the text. A wrapped paragraph has one number.
   The plain text editor is one keystroke away (`Ctrl+Alt+E`).
 - **Export** — PDF, HTML and Word (`.docx`).
 - **Terminology** — keyword-in-context occurrence lists and near-miss spelling

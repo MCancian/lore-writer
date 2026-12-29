@@ -2,6 +2,7 @@ import { openLink, hotKeys, imageParser, getToolbar, autoSymbol, onToolbarClick,
 import { applyDefinition, nextValueAfterMarker } from "./footnoteInsert.js";
 import { protectTableCurrency } from "./tableCurrency.js";
 import { watchComments } from "./commentPreview.js";
+import { showLineNumbers } from "./lineNumbers.js";
 
 let state;
 function loadConfigs() {
@@ -23,6 +24,7 @@ handler.on("open", async (md) => {
   handler.on('theme', theme => {
     loadTheme(md.rootPath, theme)
   })
+  let setLineSource = () => {};
   const editor = new Vditor('vditor', {
     value: '',
     _lutePath: md.rootPath + '/lute.min.js',
@@ -64,6 +66,7 @@ handler.on("open", async (md) => {
     toolbar: await getToolbar(md.rootPath),
     extPath: md.rootPath,
     input(content) {
+      setLineSource(content)
       handler.emit("save", content)
     },
     upload: {
@@ -84,7 +87,9 @@ handler.on("open", async (md) => {
       protectTableCurrency(editor.vditor.lute)
       watchComments(editor.vditor.wysiwyg.element)
       editor.setValue(md.content, true)
+      setLineSource = showLineNumbers(editor.vditor.wysiwyg.element, editor.vditor.preview.element, md.content)
       handler.on("update", content => {
+        setLineSource(content)
         editor.setValue(content);
       })
       // Citation insert, extension side (docs/webview.md). Vditor's WYSIWYG DOM
@@ -102,6 +107,7 @@ handler.on("open", async (md) => {
           }
           const content = applyDefinition(editor.getValue(), definition, definitionInsertOffset)
           editor.setValue(content)
+          setLineSource(content)
           // The normal manual-save path: update the TextDocument, then save it,
           // so renumber-on-save puts the new footnote in document order.
           handler.emit("doSave", content)

@@ -79,3 +79,31 @@ html {
     letter-spacing: 0.08em;
     text-transform: uppercase;
 }
+
+/* Source line numbers (lineNumbers.js): in the existing left padding, in a
+   colour no manuscript text uses. */
+.vditor-content {
+    position: relative;
+}
+
+.lore-line-numbers {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* The editor themes set colour and background on every element. */
+#vditor .lore-line-numbers,
+#vditor .lore-line-numbers * {
+    background: transparent !important;
+}
+
+.vditor .lore-line-numbers span {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    color: #c2701c !important;
+    font: 10px/1 var(--vscode-editor-font-family, monospace);
+    letter-spacing: -0.2px;
+}
