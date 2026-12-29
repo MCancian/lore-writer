@@ -1,5 +1,7 @@
 import { openLink, hotKeys, imageParser, getToolbar, autoSymbol, onToolbarClick, createContextMenu, scrollEditor, scrollToFootnote } from "./util.js";
 import { applyDefinition, nextValueAfterMarker } from "./footnoteInsert.js";
+import { protectTableCurrency } from "./tableCurrency.js";
+import { watchComments } from "./commentPreview.js";
 
 let state;
 function loadConfigs() {
@@ -22,7 +24,7 @@ handler.on("open", async (md) => {
     loadTheme(md.rootPath, theme)
   })
   const editor = new Vditor('vditor', {
-    value: md.content,
+    value: '',
     _lutePath: md.rootPath + '/lute.min.js',
     cdn: 'https://unpkg.com/vscode-vditor@3.8.19',
     height: document.documentElement.clientHeight,
@@ -79,6 +81,9 @@ handler.on("open", async (md) => {
       emoji: {},
       extend: hotKeys
     }, after() {
+      protectTableCurrency(editor.vditor.lute)
+      watchComments(editor.vditor.wysiwyg.element)
+      editor.setValue(md.content, true)
       handler.on("update", content => {
         editor.setValue(content);
       })

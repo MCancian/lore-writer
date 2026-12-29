@@ -31,7 +31,7 @@ Status: all planned phases (0–7) shipped 2026-09-01; work since then is bugs a
 | `src/citations/` | `insertEdits.ts`, `coverageModel.ts`, `bibliographyText.ts`, `pickItems.ts` (pure); `pickItem.ts` (`pickLoreItem`, the shared input-box -> QuickPick item picker); `insert.ts` (`loreWriter.insertCitation`, text-editor path), `coverage.ts` (`loreWriter.checkCoverage`/`clearCoverage`, the `lore` DiagnosticCollection and its quick fix), `bibliography.ts` (`loreWriter.insertBibliography`), `index.ts` (`registerCitations`); `insert.ts` handles both editors (webview path via `webviewRequest.ts`) |
 | `src/articles/` | `frontmatter.ts`, `tagsLine.ts` (merges frontmatter `tags:`), `slugs.ts`, `rootsToml.ts`, `scanOutput.ts` (pure); `cli.ts` (runs the `lore` CLI into the "lore" Output Channel), `tagDraft.ts` (the draft tag prompt), `register.ts` (`loreWriter.registerDraft`, `loreWriter.scanArticles`, `loreWriter.tagDraft`), `index.ts` (`registerArticles`) |
 | `src/terms/` | `kwic.ts`, `dictionary.ts`/`.json` (pure); `occurrences.ts`, `spellcheck.ts`, `index.ts` (`registerTerms`) |
-| `webview/` | `index.html`, `index.js`, `util.js`, `index.css`, `footnoteInsert.js` (pure, Vitest-tested) — ours, editable |
+| `webview/` | `index.html`, `index.js`, `util.js`, `index.css`, `footnoteInsert.js`, `tableCurrency.js`, `commentPreview.js` (standalone comments in WYSIWYG) — ours, editable |
 | `webview/vendor/` | Prebuilt Vditor/Lute bundles. **Never open.** See its `README.md`, `PATCHES.md` |
 | `resources/template/` | PDF/HTML export styling |
 | `resources/clipboard/` | OS clipboard-image capture scripts |

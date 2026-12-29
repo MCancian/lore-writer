@@ -4,6 +4,8 @@ A VS Code extension for writing defense-research prose in Markdown with Chicago
 footnotes.
 
 - **Editor** — Vditor WYSIWYG editing of `.md`, with footnote renumbering on save.
+  Standalone `<!-- … -->` blocks appear as labeled comments. Line breaks and
+  indentation are preserved, and markup inside the comment displays as text.
   The plain text editor is one keystroke away (`Ctrl+Alt+E`).
 - **Export** — PDF, HTML and Word (`.docx`).
 - **Terminology** — keyword-in-context occurrence lists and near-miss spelling
